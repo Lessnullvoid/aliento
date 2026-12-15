@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="770" viewBox="0 0 1200 770">
+<rect x="0" y="0" width="1200" height="770" rx="0" fill="#F8F9F6" stroke="#F8F9F6" stroke-width="1.6"/>
+<text x="42" y="43" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#006E69" font-weight="700">ALIENTO     /     MICROHM                                         ELECTRÓNICA    •    ESQUEMA DE CONEXIONES    /    02</text>
+<text x="42" y="93" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="31" fill="#142B3A" font-weight="700">Excitación de A5 y A7   /   Dos canales aislados de la mezcla</text>
+<rect x="38" y="121" width="1124" height="510" rx="10" fill="#FFF" stroke="#CBD8DC" stroke-width="1.6"/>
+<rect x="690" y="202" width="215" height="335" rx="10" fill="#F0ECFB" stroke="#5241B1" stroke-width="1.6"/>
+<text x="797" y="352" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="23" fill="#5241B1" font-weight="700">MAX98306</text>
+<text x="797" y="378" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#5241B1" font-weight="700">Estéreo  /  BTL</text>
+<path d="M797 202V165H901" stroke="#AD481F" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="827" y="158" width="35" height="14" rx="0" fill="white" stroke="#142B3A" stroke-width="1.6"/>
+<text x="847" y="149" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#536977" font-weight="700">F3</text>
+<text x="911" y="171" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#AD481F" font-weight="500">5 V externos</text>
+<text x="797" y="224" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#AD481F" font-weight="700">VDD</text>
+<path d="M797 537v23" stroke="#536977" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M797 560v8m-14 0h28m-23 6h18m-13 6h8" stroke="#536977" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="797" y="521" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#536977" font-weight="700">GND</text>
+<text x="65" y="188" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#5241B1" font-weight="700">A5     /     CANAL IZQUIERDO</text>
+<rect x="65" y="223" width="141" height="100" rx="10" fill="white" stroke="#006E69" stroke-width="1.6"/>
+<text x="135.5" y="269" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#006E69" font-weight="700">Line 3</text>
+<text x="135.5" y="293" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#536977" font-weight="700">UMC1820</text>
+<path d="M206 241H690" stroke="#5241B1" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="325" y="233" width="66" height="16" rx="0" fill="white" stroke="#142B3A" stroke-width="1.6"/>
+<text x="259" y="231" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#006E69" font-weight="700">Punta (+)</text>
+<text x="358" y="225" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#142B3A" font-weight="700">10 kΩ</text>
+<circle cx="482" cy="241" r="4" fill="#5241B1"/>
+<text x="724" y="246" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#5241B1" font-weight="700">L IN +</text>
+<text x="865" y="246" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#5241B1" font-weight="700">L OUT +</text>
+<path d="M905 241H988" stroke="#5241B1" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M206 305H690" stroke="#5241B1" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="325" y="297" width="66" height="16" rx="0" fill="white" stroke="#142B3A" stroke-width="1.6"/>
+<text x="259" y="295" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#006E69" font-weight="700">Anillo (−)</text>
+<text x="358" y="289" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#142B3A" font-weight="700">10 kΩ</text>
+<circle cx="482" cy="305" r="4" fill="#5241B1"/>
+<text x="724" y="310" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#5241B1" font-weight="700">L IN −</text>
+<text x="865" y="310" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#5241B1" font-weight="700">L OUT −</text>
+<path d="M905 305H988" stroke="#5241B1" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M482 241v64" stroke="#5241B1" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="474" y="255" width="16" height="36" rx="0" fill="white" stroke="#142B3A" stroke-width="1.6"/>
+<text x="501" y="278" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#142B3A" font-weight="500">2.2 kΩ</text>
+<rect x="988" y="225" width="152" height="96" rx="10" fill="white" stroke="#5241B1" stroke-width="1.6"/>
+<text x="1064" y="269" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#5241B1" font-weight="700">A5</text>
+<text x="1064" y="293" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#536977" font-weight="700">8 Ω</text>
+<text x="65" y="375" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#5241B1" font-weight="700">A7     /     CANAL DERECHO</text>
+<rect x="65" y="410" width="141" height="100" rx="10" fill="white" stroke="#006E69" stroke-width="1.6"/>
+<text x="135.5" y="456" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#006E69" font-weight="700">Line 4</text>
+<text x="135.5" y="480" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#536977" font-weight="700">UMC1820</text>
+<path d="M206 428H690" stroke="#5241B1" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="325" y="420" width="66" height="16" rx="0" fill="white" stroke="#142B3A" stroke-width="1.6"/>
+<text x="259" y="418" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#006E69" font-weight="700">Punta (+)</text>
+<text x="358" y="412" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#142B3A" font-weight="700">10 kΩ</text>
+<circle cx="482" cy="428" r="4" fill="#5241B1"/>
+<text x="724" y="433" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#5241B1" font-weight="700">R IN +</text>
+<text x="865" y="433" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#5241B1" font-weight="700">R OUT +</text>
+<path d="M905 428H988" stroke="#5241B1" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M206 492H690" stroke="#5241B1" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="325" y="484" width="66" height="16" rx="0" fill="white" stroke="#142B3A" stroke-width="1.6"/>
+<text x="259" y="482" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#006E69" font-weight="700">Anillo (−)</text>
+<text x="358" y="476" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#142B3A" font-weight="700">10 kΩ</text>
+<circle cx="482" cy="492" r="4" fill="#5241B1"/>
+<text x="724" y="497" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#5241B1" font-weight="700">R IN −</text>
+<text x="865" y="497" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#5241B1" font-weight="700">R OUT −</text>
+<path d="M905 492H988" stroke="#5241B1" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M482 428v64" stroke="#5241B1" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="474" y="442" width="16" height="36" rx="0" fill="white" stroke="#142B3A" stroke-width="1.6"/>
+<text x="501" y="465" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#142B3A" font-weight="500">2.2 kΩ</text>
+<rect x="988" y="412" width="152" height="96" rx="10" fill="white" stroke="#5241B1" stroke-width="1.6"/>
+<text x="1064" y="456" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#5241B1" font-weight="700">A7</text>
+<text x="1064" y="480" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#536977" font-weight="700">8 Ω</text>
+<text x="66" y="598" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#142B3A" font-weight="500">Uso un par de resistencias de 10 kΩ y una de 2.2 kΩ por canal. Verifico el nivel antes de conectar cada excitador.</text>
+<text x="42" y="675" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#5241B1" font-weight="700">Mantengo cada transductor entre los bornes + y − de su canal. Ningún borne de salida va a GND.</text>
+<text x="42" y="711" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#142B3A" font-weight="500">Conecto la malla a la referencia de señal según el cableado de la interfaz. Mantengo separadas las dos salidas en puente.</text>
+<text x="42" y="744" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#006E69" font-weight="500">La mezcla para las bocinas amplificadas sale directamente por Main L/R.</text>
+</svg>
