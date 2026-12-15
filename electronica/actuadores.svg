@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="770" viewBox="0 0 1200 770">
 <rect x="0" y="0" width="1200" height="770" rx="0" fill="#F8F9F6" stroke="#F8F9F6" stroke-width="1.6"/>
-<text x="42" y="43" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#006E69" font-weight="700">ALIENTO     /     MICROHM                                         ELECTRÓNICA    •    ESQUEMA DE CONEXIONES    /    01</text>
+<text x="42" y="43" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#006E69" font-weight="700">ALIENTO  /  ELECTRÓNICA    •    ESQUEMA DE CONEXIONES    /    01</text>
 <text x="42" y="93" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="31" fill="#142B3A" font-weight="700">Percutor y vibrador   /   Una etapa por carga</text>
 <rect x="38" y="123" width="1124" height="278" rx="10" fill="#FFF" stroke="#CBD8DC" stroke-width="1.6"/>
 <text x="60" y="158" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#AD481F" font-weight="700">01   SOLENOIDE     /     A1, A3, A8, B2, C2</text>
@@ -43,7 +43,7 @@
 <rect x="962" y="233" width="175" height="90" rx="10" fill="white" stroke="#AD481F" stroke-width="1.6"/>
 <text x="1049.5" y="274" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#AD481F" font-weight="700">Bobina</text>
 <text x="1049.5" y="298" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#536977" font-weight="700">2776   /   5 V</text>
-<text x="60" y="385" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#536977" font-weight="500">En cada dúo uso GP2. El temporizador fija la duración del golpe.</text>
+<text x="60" y="385" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#536977" font-weight="500">GP2 en ambos dúos. El temporizador fija la duración del golpe.</text>
 <text x="807" y="377" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#536977" font-weight="500">Diodo de rueda libre integrado en el 5648</text>
 <rect x="38" y="418" width="1124" height="278" rx="10" fill="#FFF" stroke="#CBD8DC" stroke-width="1.6"/>
 <text x="60" y="453" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#AD481F" font-weight="700">02   MOTOR ERM     /     A2, A4, A6, B1, C1</text>
@@ -78,8 +78,8 @@
 <rect x="962" y="528" width="175" height="90" rx="10" fill="white" stroke="#AD481F" stroke-width="1.6"/>
 <text x="1049.5" y="569" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#AD481F" font-weight="700">Motor ERM</text>
 <text x="1049.5" y="593" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#536977" font-weight="700">1201   /   3 V</text>
-<text x="60" y="680" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#536977" font-weight="500">En cada dúo uso GP5. El regulador de 3 V alimenta la etapa de potencia.</text>
+<text x="60" y="680" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#536977" font-weight="500">GP5 en ambos dúos. El regulador de 3 V alimenta la etapa de potencia.</text>
 <text x="807" y="672" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#536977" font-weight="500">Diodo de rueda libre integrado en el 5648</text>
 <text x="42" y="731" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#142B3A" font-weight="500">GND común entre Pico, temporizador, fuentes y drivers. GP15 se habilita mediante un contacto a GND.</text>
-<text x="42" y="755" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#536977" font-weight="500">F1 y F2 protegen cada rama. Incluyo un corte físico de potencia independiente del software.</text>
+<text x="42" y="755" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#536977" font-weight="500">F1 y F2 protegen las ramas de alimentación. El corte físico de potencia es independiente del software.</text>
 </svg>

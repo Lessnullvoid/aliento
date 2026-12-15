@@ -2,11 +2,11 @@
 
 Instrumento electroacústico para cristales de Tania Candiani.
 
-Trabajo con el intervalo entre el gesto que pone a vibrar el cristal y el momento en que deja de escucharse. Durante ese tiempo tomo las resonancias del material para construir otra voz. La energía que queda en cada pieza influye en la elección del siguiente gesto.
+Cada cristal tiene un excitador y un micrófono de contacto. SuperCollider procesa la vibración captada y genera una voz a partir de las resonancias del cristal. El secuenciador usa el nivel de cada señal para seleccionar el siguiente cristal.
 
 [Escuchar el octeto](supercollider/octeto.mp3) · [Escuchar el dúo](supercollider/duo.mp3) · [Mapas en PDF](mapas/Aliento_arquitectura.pdf) · [Esquemas electrónicos](electronica/README.md)
 
-Las dos muestras son pruebas de síntesis con entradas simuladas. El código está en fase de prototipo. Quedan por medir los modos de cada cristal, las ganancias de retorno y el movimiento de la lámpara en sala.
+El prototipo incluye dos muestras de audio con entradas simuladas. Quedan pendientes la medición de las resonancias de cada cristal, el ajuste de las ganancias de retorno y la calibración de la lámpara en sala.
 
 ![Flujo de señales del grupo A](mapas/Aliento-1.png)
 
@@ -18,7 +18,7 @@ Las dos muestras son pruebas de síntesis con entradas simuladas. El código est
 | B · 09 y 10 | [Dúo B](ejemplos/duo.py) | [B.scd](supercollider/B.scd) | Mono |
 | C · 11 y 12 | [Dúo C](ejemplos/duo.py) | [C.scd](supercollider/C.scd) | Mono |
 
-Para revisar el ritmo sin abrir puertos ni enviar señales ejecuto estos tres ejemplos desde la raíz con Python 3.10 o posterior.
+Los ejemplos se ejecutan desde la raíz del repositorio con Python 3.10 o posterior. En modo de simulación, el programa genera eventos sin abrir puertos ni activar dispositivos.
 
 ```bash
 python3 -m ejemplos.octeto --eventos 16 --semilla 23
@@ -26,13 +26,13 @@ python3 -m ejemplos.duo B --eventos 8
 python3 -m ejemplos.duo C --eventos 8
 ```
 
-Cada línea describe una acción. Uso [la misma lógica rítmica](ejemplos/ritmo.py) y [el mismo mapa de pines](pico/mapa.py) para los tres grupos. Conservo la semilla cuando quiero repetir una secuencia simulada.
+Cada línea de salida describe un evento. Los tres grupos comparten el [secuenciador](ejemplos/ritmo.py) y el [mapa de pines](pico/mapa.py). Con la misma semilla y el mismo grupo se repite la secuencia simulada.
 
 ## 01 / Arquitectura de la obra
 
-En Aliento trabajo con doce cristales en tres grupos. Cada cristal tiene un solo excitador y un micrófono de contacto. Proceso las señales en SuperCollider y envío la mezcla final a bocinas amplificadas.
+El sistema se divide en tres grupos independientes. Cada grupo tiene una Raspberry Pi 5 para el procesamiento de audio y la secuenciación, una interfaz USB y un Pico RP2040 para el control de los actuadores mecánicos.
 
-En el grupo A activo tres cristales con percutores, tres con motores de vibración y dos con transductores. La salida de sala es estéreo. En cada dúo uso un percutor y un vibrador. Las dos voces del dúo se escuchan juntas en una sola bocina, en mono.
+El grupo A tiene tres percutores, tres vibradores y dos transductores. La mezcla estéreo sale por dos bocinas amplificadas. Cada dúo tiene un percutor y un vibrador. Las dos señales se mezclan en mono y salen por una bocina amplificada.
 
 ![Rutas independientes de los dos dúos](mapas/Aliento-2.png)
 
@@ -55,21 +55,21 @@ En el grupo A activo tres cristales con percutores, tres con motores de vibraci�
 | Bocinas amplificadas de sala | 2 · estéreo | 1 · mono | 1 · mono |
 | ENTTEC DMX USB Pro y cabeza móvil | 1 de cada uno | — | — |
 
-### Cómo conecto cada grupo
+### Conexiones por grupo
 
 - Escucha final | SuperCollider → Interfaz USB → Main → Bocinas amplificadas
 - Movimiento | Secuenciador en la Pi → USB serie → Pico → Drivers
 - Luz en A | Secuenciador en la Pi → OLA → ENTTEC USB Pro → Cabeza DMX
 
-Uso una Raspberry Pi 5 por grupo para el audio y el ritmo. El microcontrolador controla los pulsos de los percutores y la intensidad de los vibradores. En A dedico dos salidas auxiliares de la interfaz a los transductores, cada una con su propio nivel de excitación.
+El Pico controla la duración de los disparos y la intensidad de los motores. En A, las salidas auxiliares de la interfaz alimentan los dos canales del amplificador de excitación.
 
-Propongo el Pico sin Wi-Fi como referencia para los pines. La conexión es por cable.
+El mapa de pines corresponde al Pico RP2040 sin Wi-Fi. La comunicación con la Pi se realiza por USB serie.
 
 ## 02 / Mapa de audio y excitación
 
-Quiero que el volumen de sala se pueda ajustar sin cambiar la fuerza con la que activo los cristales. Por eso mantengo separadas la mezcla final y las dos señales auxiliares de excitación.
+El nivel de sala y la ganancia de cada transductor se ajustan por separado.
 
-En el [sintetizador simpático](supercollider/README.md) separo el ataque, el cuerpo resonante y la serie armónica. En [voz.scd](supercollider/voz.scd) se puede seguir la señal desde SoundIn hasta las salidas.
+El [sintetizador simpático](supercollider/README.md) combina la señal directa, un banco de resonadores y una serie armónica. El archivo [voz.scd](supercollider/voz.scd) define el procesamiento desde `SoundIn` hasta las salidas.
 
 ### Recorrido de las señales
 
@@ -78,7 +78,7 @@ En el [sintetizador simpático](supercollider/README.md) separo el ataque, el cu
 - Cada dúo | 2 entradas → Mezcla mono en SuperCollider → Main L → 1 bocina activa
 - Sólo A5 y A7 | Line 3 o 4 → Atenuador → MAX98306 → Transductor → Cristal
 
-Trabajo con las resonancias que mido en cada cristal. En SuperCollider combino la señal captada con la serie armónica y uso la energía reciente de cada voz para modificar el sonido y el ritmo. Sólo en las dos voces con transductor puedo realimentar físicamente el cristal con su propia señal filtrada.
+La energía de cada banda modifica el nivel de su parcial. En A5 y A7, una parte de la señal filtrada vuelve al cristal a través del transductor. El micrófono de contacto capta la vibración resultante y cierra el circuito de realimentación física.
 
 ### Mapa de conexiones propuesto
 
@@ -99,24 +99,27 @@ Trabajo con las resonancias que mido en cada cristal. En SuperCollider combino l
 | 11 | C1 | 1 | Vibrador | GP5 | — | — |
 | 12 | C2 | 2 | Percutor | GP2 | — | — |
 
-La columna «Salida auxiliar» indica exclusivamente la excitación. Todos los micrófonos participan en la mezcla de sala de su grupo. Propongo esta asignación para las primeras pruebas. Cada grupo tiene su propia interfaz y su propio microcontrolador.
+La asignación de pines y canales es provisional. Todos los micrófonos de cada grupo alimentan la mezcla de sala. Las salidas auxiliares se reservan para la excitación de A5 y A7.
 
 ### Canales de SuperCollider
 
-En A leo las entradas 0 a 7. Envío la mezcla estéreo a las salidas 0 y 1. Para excitar A5 uso la salida 2 (Line 3) y para A7 la salida 3 (Line 4). Mantengo independientes los niveles de ambos envíos.
+Los índices de SuperCollider empiezan en cero. La numeración física de la interfaz empieza en uno.
 
-En B y C leo las entradas 0 y 1, las mezclo en mono y envío el resultado a la salida 0 (Main L). Dejo las demás salidas en silencio. Para cada dúo basta una interfaz con dos entradas y una salida útil de línea.
+| Grupo | Entradas de SuperCollider | Salida de sala | Excitación |
+|---|---|---|---|
+| A | 0 a 7 | 0 y 1 → Main L/R | 2 → Line 3 → A5 y 3 → Line 4 → A7 |
+| B y C | 0 y 1 por dúo | 0 → Main L, suma mono | Sin envío. Main R queda en silencio |
 
 ## 03 / Control, iluminación y potencia
 
-En A quiero que la luz se adelante al sonido. Elijo el cristal, desplazo el haz y después lo activo. En los dúos mantengo la lógica rítmica sin la espera de la lámpara.
+En A, la lámpara ilumina el cristal antes de su activación. Los dúos siguen la misma secuencia rítmica sin la etapa de iluminación.
 
-### Cómo genero y envío cada evento
+### Secuencia de un evento
 
-1. SuperCollider comunica la energía de cada voz por OSC en /crystal/status. El secuenciador local elige el próximo cristal según esa energía, su peso de selección y la última voz elegida. Dejo una pausa aleatoria entre eventos.
-2. En A envío la posición a OLA. La interfaz ENTTEC transmite pan y tilt con el dimmer cerrado. Espero el tiempo medido de traslado y asentamiento antes de abrir la luz. DMX por sí solo no confirma la llegada.
-3. Para un percutor o vibrador, la Pi envía al microcontrolador el ID del evento, la voz, el tipo de acción y la duración. Para el vibrador incluyo la intensidad. Espero una respuesta con el mismo ID.
-4. Si elijo A5 o A7, disparo una ráfaga filtrada en SuperCollider por el auxiliar correspondiente. Puedo prolongar la vibración con realimentación limitada y cerrar el envío con una rampa. La mezcla de sala sigue sonando mientras se extinguen las resonancias.
+1. SuperCollider transmite el nivel de cada voz por OSC en `/crystal/status`. El secuenciador reduce la probabilidad de repetir la última voz y de activar cristales que aún vibran con intensidad. La pausa entre eventos es aleatoria.
+2. En A, el secuenciador envía la posición a OLA. La interfaz ENTTEC transmite los valores de pan y tilt con el dimmer cerrado. La luz se enciende después del tiempo de traslado y estabilización medido en sala. DMX no confirma la llegada.
+3. Para un percutor o un vibrador, la Pi envía al Pico el ID del evento, la voz, el tipo de acción, la duración y la intensidad. El Pico confirma la aceptación con el mismo ID.
+4. Para A5 o A7, SuperCollider genera una ráfaga filtrada en la salida auxiliar correspondiente. El nivel de retorno disminuye al final del pulso. La mezcla de sala mantiene la resonancia captada por el micrófono.
 
 ### Conexiones de potencia
 
@@ -126,13 +129,13 @@ En A quiero que la luz se adelante al sonido. Elijo el cristal, desplazo el haz 
 - Vibrador | PWM del microcontrolador → MOSFET 5648 a 3 V → Motor ERM
 - Sólo A5 y A7 | Salida auxiliar → Atenuador → MAX98306 → Transductor de 8 Ω
 
-Dedico un driver con diodo a cada motor o bobina. El microcontrolador entrega la señal lógica de 3.3 V. Comparto la referencia de tierra entre el microcontrolador y los drivers. Limito cada golpe con un temporizador físico y permito un solo solenoide activo por grupo.
+Cada motor o bobina requiere un driver con diodo de protección. El Pico entrega una señal lógica de 3.3 V y comparte tierra con los drivers. Un temporizador físico limita cada golpe. El firmware permite un solo solenoide activo por grupo.
 
-En A conecto cada transductor a los dos bornes de su canal del MAX98306. Mantengo los bornes aislados de tierra y del otro canal. Las bocinas amplificadas reciben directamente las salidas de línea Main de cada interfaz.
+Cada transductor se conecta entre los dos bornes de salida de su canal del MAX98306. Los bornes permanecen aislados de tierra y del otro canal. Las bocinas amplificadas se conectan directamente a las salidas Main de la interfaz.
 
 ![Auxiliares de excitación](electronica/excitacion.svg)
 
-En las [notas de electrónica](electronica/README.md) incluyo las conexiones por borne, el cálculo del temporizador y las pruebas previas al montaje.
+Las [notas de electrónica](electronica/README.md) detallan las conexiones por borne, el cálculo del temporizador y las pruebas previas al montaje.
 
 ### Alimentación por grupo
 
@@ -146,19 +149,19 @@ En las [notas de electrónica](electronica/README.md) incluyo las conexiones por
 | Previos | Fuente filtrada para 8 canales | Fuente filtrada para 2 canales |
 | Bocinas amplificadas | Alimentación propia | Alimentación propia |
 
-Arranco con la mezcla y los auxiliares en silencio y los drivers deshabilitados. Si pierdo comunicación, el Pico deja de activar cargas y la ventana del retorno de audio se cierra al terminar el pulso. Preveo fusibles por rama y corte local de potencia independiente de la Pi.
+Al arrancar, la mezcla y los auxiliares permanecen en silencio y los drivers quedan deshabilitados. Si se pierde la comunicación, el Pico desactiva las cargas y el retorno de audio se cierra al terminar el pulso. El diseño incluye fusibles por rama y un corte local de potencia independiente de la Pi.
 
 ## 04 / Integración y pruebas
 
-1. **Audio.** Ajusto los niveles de entrada y mido los modos de cada cristal. Pruebo la mezcla con los auxiliares cerrados y verifico la separación entre las cuatro salidas del octeto. Sigo la [guía de SuperCollider](supercollider/README.md).
-2. **Control.** Pruebo un percutor y un vibrador con cargas de ensayo. Verifico que cada ID tenga una única respuesta y que al abrir GP15 se corte la activación del Pico. Repito la prueba en cada grupo.
-3. **Luz.** En A registro las ocho posiciones y los tiempos de traslado. Reviso que el haz llegue antes del gesto y permanezca sobre la pieza durante el ataque.
-4. **Realimentación.** Abro cada auxiliar por separado, mido la respuesta y ajusto la duración y la ganancia sin cambiar el nivel de sala.
-5. **Ensayo de conjunto.** Compruebo arranque en silencio, pérdida de comunicación, estabilidad de audio, corriente y temperatura. Registro las mediciones antes de dejar los tres grupos en operación.
+1. **Audio** — Ajustar los niveles de entrada y medir los modos de cada cristal según la [guía de SuperCollider](supercollider/README.md). Probar la mezcla con los auxiliares cerrados y verificar la separación de las cuatro salidas del octeto.
+2. **Control** — Probar un percutor y un vibrador por grupo con cargas de ensayo. Verificar una confirmación por evento y la desactivación al abrir el contacto de GP15.
+3. **Luz** — Registrar las ocho posiciones y los tiempos de traslado. Verificar que la luz llegue al cristal antes del ataque y permanezca sobre la pieza durante la activación.
+4. **Realimentación** — Abrir un auxiliar a la vez. Medir la respuesta y ajustar la duración y la ganancia sin cambiar el nivel de sala.
+5. **Conjunto** — Comprobar el arranque en silencio, la respuesta ante pérdida de comunicación y la estabilidad del audio. Registrar corriente y temperatura antes de la operación continua.
 
 ### Preparación de cada Pi
 
-Uso un entorno local para instalar las dependencias de la [comunicación serie y OSC](ejemplos/vivo.py). Para el grupo A necesito también OLA con la interfaz ENTTEC asignada a un universo dedicado.
+Las dependencias de la [comunicación serie y OSC](ejemplos/vivo.py) se instalan en un entorno virtual. El grupo A requiere OLA con la interfaz ENTTEC asignada a un universo DMX dedicado.
 
 ```bash
 python3 -m venv .venv
@@ -172,7 +175,9 @@ La última prueba necesita SuperCollider con `sclang` y `scsynth`. Genera audio 
 
 ### Firmware y mensajes
 
-Copio [main.py](pico/main.py) y [mapa.py](pico/mapa.py) a la raíz del Pico con MicroPython. Antes de reiniciar ajusto `GRUPO` a A, B o C. Mantengo la alimentación de cargas cortada durante la programación. En la Pi inicio el archivo .scd del grupo, compruebo el puerto OSC de sclang y cierro cualquier consola que esté usando el puerto serie del Pico.
+1. Desconectar la alimentación de las cargas durante la programación.
+2. Copiar [main.py](pico/main.py) y [mapa.py](pico/mapa.py) a la raíz del Pico con MicroPython. Asignar A, B o C a `GRUPO` antes de reiniciar.
+3. En la Pi, iniciar el archivo `.scd` del grupo y comprobar el puerto OSC de `sclang`. Cerrar las consolas que ocupen el puerto serie del Pico.
 
 | Trayecto | Mensaje de ejemplo | Función |
 |---|---|---|
@@ -187,7 +192,7 @@ Cada trama de control serie termina en salto de línea. El Pico descarta IDs rep
 
 ### Banco con hardware
 
-El parámetro `--puerto` activa las salidas físicas. Uso los comandos por separado, uno en cada Pi y primero con cargas de prueba. Sustituyo el puerto por el del Pico correspondiente. Ajusto `--osc` si sclang anuncia otro puerto.
+El parámetro `--puerto` activa las salidas físicas. Ejecutar únicamente el comando del grupo correspondiente en cada Pi, primero con cargas de prueba. Sustituir `/dev/ttyACM0` por el puerto del Pico y ajustar `--osc` si `sclang` indica otro puerto.
 
 ```bash
 python -m ejemplos.duo B --puerto /dev/ttyACM0 --eventos 2
@@ -195,6 +200,12 @@ python -m ejemplos.duo C --puerto /dev/ttyACM0 --eventos 2
 python -m ejemplos.octeto --puerto /dev/ttyACM0 --luz luz.local.json --eventos 2
 ```
 
-Para A copio [la plantilla DMX](ejemplos/luz.plantilla.json) a `luz.local.json`. En cada voz guardo dos listas de valores de canal de 0 a 255, en orden desde la dirección 1 del universo. Mantengo pan y tilt iguales en ambas, con el dimmer cerrado en `oscuro` y abierto en `luz`. Mido `espera_s` desde la posición más lejana, incluido el arranque. Marco `calibrado` como verdadero después de comprobar las ocho escenas con [ola_set_dmx](https://docs.openlighting.org/ola/man/man1/ola_set_dmx.1.html). Configuro la pérdida de DMX en la lámpara y compruebo el apagado. El código rechaza la plantilla vacía.
+### Calibración DMX del grupo A
 
-Estas pruebas en banco son necesarias antes de operar la obra. El ejemplo deja el retorno físico cerrado hasta que ajuste explícitamente el envío en SuperCollider.
+1. Copiar la [plantilla DMX](ejemplos/luz.plantilla.json) a `luz.local.json`. El programa rechaza la plantilla vacía.
+2. Para cada voz, registrar dos listas de valores de canal entre 0 y 255, en orden desde la dirección 1 del universo. Mantener pan y tilt iguales en ambas, con el dimmer cerrado en `oscuro` y abierto en `luz`.
+3. Medir `espera_s` desde la posición más lejana, incluido el arranque.
+4. Comprobar las ocho escenas con [ola_set_dmx](https://docs.openlighting.org/ola/man/man1/ola_set_dmx.1.html) antes de asignar `true` a `calibrado`.
+5. Configurar y comprobar el apagado de la lámpara ante pérdida de señal DMX.
+
+El retorno físico permanece cerrado hasta que se ajuste el parámetro `envio` en SuperCollider.

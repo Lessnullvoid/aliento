@@ -17,10 +17,10 @@
         pesos = (1 + (memoria * 80)).reciprocal;
         pulso = Amplitude.kr(x, 0.004, 0.18);
 
-        // Una resonancia por modo. Los parciales recientes ceden espacio.
+        // Una resonancia por modo. La energía reciente reduce la ganancia de cada modo.
         anillo = Mix(Ringz.ar(x * 0.009, modos, cola.clip(0.1, 5)
             * [1.4, 1.2, 1, 0.9, 0.7, 0.5], pesos));
-        // La serie se abre con el ataque. Cada banda canta con su propia envolvente.
+        // La envolvente de cada banda controla la amplitud de un parcial.
         parciales = (1..6);
         arco = LagUD.kr((energia * 6).clip(0, 0.25), 0.018, 1.5);
         serie = Mix(SinOsc.ar(Lag.kr(raiz.clip(40, 1100), 0.4) * parciales,

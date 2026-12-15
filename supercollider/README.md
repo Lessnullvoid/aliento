@@ -1,43 +1,43 @@
 # Sintetizador simpático
 
-Me interesa que la voz cambie con cada golpe y con la vibración que queda en el cristal. Uso el piezo como fuente sonora y también como control del timbre.
+La señal del micrófono de contacto alimenta el banco de resonadores y controla la amplitud de los parciales. El timbre cambia durante el ataque y el decaimiento de cada cristal.
 
-| Capa | Cómo trabaja |
+| Etapa | Procesamiento |
 |---|---|
-| Ataque | Conservo parte de la señal del piezo para escuchar la acción física. |
-| Cuerpo | Excito seis resonadores Ringz con la entrada real. Los modos graves tienen colas más largas. |
-| Serie armónica | Sigo la amplitud de seis bandas del cristal. Cada una abre un seno distinto de la serie sobre la raíz elegida. |
-| Memoria | La energía acumulada durante los últimos segundos reduce el peso de los modos dominantes y deja aparecer otros parciales. |
-| Retorno físico | Sólo en A5 y A7 uso las bandas filtradas y una semilla de ruido breve. El contacto vuelve a captar lo que vibra en la pieza. |
+| Ataque | La señal directa conserva el ataque del excitador. |
+| Cuerpo | La entrada alimenta seis resonadores `Ringz`. Los modos graves tienen tiempos de decaimiento más largos. |
+| Serie armónica | La envolvente de cada banda controla un oscilador sinusoidal. Las frecuencias son múltiplos de la fundamental seleccionada. |
+| Memoria | La energía reciente de cada banda reduce la ganancia de los modos dominantes. |
+| Retorno físico | En A5 y A7, una ráfaga de ruido y la señal filtrada excitan el transductor. El piezo capta la vibración resultante. |
 
-En [voz.scd](voz.scd) están los grafos. En [inicio.scd](inicio.scd) conecto las voces, la mezcla y los mensajes OSC. Comparto las mismas definiciones para el dúo y el octeto.
+[voz.scd](voz.scd) contiene las definiciones de síntesis comunes a los tres grupos. [inicio.scd](inicio.scd) configura las voces, la mezcla y los mensajes OSC.
 
 ## Primera escucha
 
-1. Selecciono la interfaz y configuro JACK a 48 kHz en la Pi. Compruebo la asignación física de los canales de captura y reproducción. Mantengo apagado el amplificador de excitación.
-2. Con el servidor detenido abro [A.scd](A.scd), [B.scd](B.scd) o [C.scd](C.scd) en SuperCollider y evalúo el bloque completo. Espero el mensaje de arranque en silencio. En una Pi sin IDE puedo iniciar el archivo con `sclang supercollider/A.scd` y evaluar las instrucciones en la consola.
-3. Inicio la escucha a nivel bajo y pruebo un contacto a la vez. Evalúo las líneas de forma individual.
+1. Seleccionar la interfaz y configurar JACK a 48 kHz en la Pi. Comprobar la asignación física de los canales de captura y reproducción. Mantener apagado el amplificador de excitación.
+2. Con el servidor detenido, abrir [A.scd](A.scd), [B.scd](B.scd) o [C.scd](C.scd) en SuperCollider y evaluar el bloque completo. Esperar el mensaje de arranque en silencio. En una Pi sin IDE, ejecutar el archivo del grupo desde la consola, por ejemplo `sclang supercollider/A.scd`.
+3. Iniciar la escucha a nivel bajo. Probar un contacto a la vez y evaluar las líneas por separado.
 
 ```supercollider
 ~master.set(\nivel, 0.1);
 ~voces[0].set(\directo, 0.4, \cuerpo, 0, \brillo, 0); // Sólo el contacto
 ~voces[0].set(\cuerpo, 0.22, \cola, 2.1);            // Resonancias
 ~voces[0].set(\raiz, 196, \brillo, 0.38);             // Armónicos
-~silencio.value;                                      // Cierro sala y envíos
+~silencio.value;                                      // Silencio de sala y envíos
 ```
 
-Para afinar, grabo un golpe aislado por cristal. Identifico seis picos estables durante el decaimiento y descarto el ruido de la estructura. Puedo elegir una raíz musical distinta del primer modo. Estos números son ilustrativos.
+Para afinar cada voz, grabar un golpe aislado por cristal. Identificar seis picos estables durante el decaimiento y descartar el ruido de la estructura. La frecuencia fundamental de la serie puede ser distinta del primer modo del cristal. Los valores siguientes son ejemplos en Hz.
 
 ```supercollider
 ~voces[0].setn(\modos, [396, 662, 943, 1472, 2130, 3011]);
 ~voces[0].set(\raiz, 198, \cola, 1.8);
 ```
 
-Los índices de SuperCollider empiezan en cero. A5 es `~voces[4]` y A7 es `~voces[6]`. Al reiniciar vuelven los valores de ejemplo. Para cambiar de grupo detengo primero el secuenciador, evalúo `~silencio.value` y después `s.quit`.
+Los índices de SuperCollider empiezan en cero. A5 corresponde a `~voces[4]` y A7 a `~voces[6]`. Al reiniciar se restablecen los valores de ejemplo. Para cambiar de grupo, detener el secuenciador, evaluar `~silencio.value` y ejecutar `s.quit`.
 
 ## Retorno de banco
 
-Sólo después de verificar el [cableado y las ganancias](../electronica/README.md), con el corte físico accesible, ensayo un canal a la vez. El valor de envío es ilustrativo. Cada disparo abre una ventana nominal de 975 ms. Los disparos posteriores sólo deben llegar después de cerrarse la ventana.
+Verificar el [cableado y las ganancias](../electronica/README.md) antes de activar el retorno. Probar un canal a la vez con el corte físico accesible. Cada disparo abre una ventana nominal de 975 ms. Esperar al cierre de la ventana antes del siguiente disparo. El valor de envío es ilustrativo.
 
 ```supercollider
 ~voces[4].set(\envio, 0.005); // A5, Line 3
@@ -45,11 +45,11 @@ Sólo después de verificar el [cableado y las ganancias](../electronica/README.
 ~voces[4].set(\envio, 0);
 ```
 
-El nivel de sala y el de excitación se ajustan por separado. Una entrada con envolvente superior a 0.8 enclava la alarma de esa voz, bloquea su retorno y detiene el ejemplo de control cuando recibe el aviso. Corrijo la causa y reinicio el servidor antes de rearmar. La alarma digital no sustituye el corte físico.
+El nivel de sala y el de excitación se ajustan por separado. Si la envolvente de entrada supera 0.8, la alarma de la voz queda activa y bloquea su retorno. El secuenciador se detiene al recibir el aviso. Corregir la causa y reiniciar el servidor antes de rearmar. La alarma digital no sustituye el corte físico.
 
 ## Escucha sin hardware
 
 - [Octeto en estéreo](octeto.mp3)
 - [Dúo en mono](duo.mp3)
 
-Generé ambas muestras con impulsos tonales sintéticos a 48 kHz para escuchar el procesamiento. La prueba usa el mismo SynthDef de la instalación y omite los auxiliares en los archivos de escucha. Para reproducirla desde la raíz uso `python3 pruebas/audio.py --guardar`. Los WAV locales se generan con los nombres `demo-8.wav` y `demo-2.wav`.
+Las muestras se generaron con impulsos tonales sintéticos a 48 kHz. La prueba utiliza el mismo `SynthDef` de la instalación. Los archivos de escucha contienen únicamente la mezcla de sala. Para generar `demo-8.wav` y `demo-2.wav`, ejecutar `python3 pruebas/audio.py --guardar` desde la raíz del repositorio.

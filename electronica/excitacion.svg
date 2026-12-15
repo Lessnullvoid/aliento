@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="770" viewBox="0 0 1200 770">
 <rect x="0" y="0" width="1200" height="770" rx="0" fill="#F8F9F6" stroke="#F8F9F6" stroke-width="1.6"/>
-<text x="42" y="43" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#006E69" font-weight="700">ALIENTO     /     MICROHM                                         ELECTRÓNICA    •    ESQUEMA DE CONEXIONES    /    02</text>
-<text x="42" y="93" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="31" fill="#142B3A" font-weight="700">Excitación de A5 y A7   /   Dos canales aislados de la mezcla</text>
+<text x="42" y="43" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#006E69" font-weight="700">ALIENTO  /  ELECTRÓNICA    •    ESQUEMA DE CONEXIONES    /    02</text>
+<text x="42" y="93" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="31" fill="#142B3A" font-weight="700">Excitación de A5 y A7   /   Dos canales independientes de la mezcla</text>
 <rect x="38" y="121" width="1124" height="510" rx="10" fill="#FFF" stroke="#CBD8DC" stroke-width="1.6"/>
 <rect x="690" y="202" width="215" height="335" rx="10" fill="#F0ECFB" stroke="#5241B1" stroke-width="1.6"/>
 <text x="797" y="352" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="23" fill="#5241B1" font-weight="700">MAX98306</text>
@@ -66,8 +66,8 @@
 <rect x="988" y="412" width="152" height="96" rx="10" fill="white" stroke="#5241B1" stroke-width="1.6"/>
 <text x="1064" y="456" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#5241B1" font-weight="700">A7</text>
 <text x="1064" y="480" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#536977" font-weight="700">8 Ω</text>
-<text x="66" y="598" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#142B3A" font-weight="500">Uso un par de resistencias de 10 kΩ y una de 2.2 kΩ por canal. Verifico el nivel antes de conectar cada excitador.</text>
-<text x="42" y="675" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#5241B1" font-weight="700">Mantengo cada transductor entre los bornes + y − de su canal. Ningún borne de salida va a GND.</text>
-<text x="42" y="711" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#142B3A" font-weight="500">Conecto la malla a la referencia de señal según el cableado de la interfaz. Mantengo separadas las dos salidas en puente.</text>
+<text x="66" y="598" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#142B3A" font-weight="500">Cada canal lleva dos resistencias de 10 kΩ y una de 2.2 kΩ. Verificar el nivel antes de conectar cada excitador.</text>
+<text x="42" y="675" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#5241B1" font-weight="700">Cada transductor se conecta entre los bornes + y − de su canal. Ningún borne de salida va a GND.</text>
+<text x="42" y="711" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#142B3A" font-weight="500">La malla se conecta a la referencia de señal según el cableado de la interfaz. Las dos salidas en puente quedan separadas.</text>
 <text x="42" y="744" text-anchor="start" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#006E69" font-weight="500">La mezcla para las bocinas amplificadas sale directamente por Main L/R.</text>
 </svg>

@@ -1,7 +1,7 @@
 // Cargar desde A.scd, B.scd o C.scd con el servidor local detenido.
 (
 "voz.scd".loadRelative;
-if(s.serverRunning) { Error("Detén el servidor antes de cambiar de grupo").throw };
+if(s.serverRunning) { Error("Servidor activo. Detenerlo antes de cambiar de grupo").throw };
 ~n = if(~grupo == "A") { 8 } { 2 };
 s.options.numInputBusChannels = ~n;
 s.options.numOutputBusChannels = if(~n == 8) { 4 } { 2 };
