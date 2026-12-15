@@ -1,6 +1,6 @@
 # Aliento
 
-**Microhm** · Instrumento electroacústico para doce cristales
+Instrumento electroacústico para cristales de Tania Candiani.
 
 Trabajo con el intervalo entre el gesto que pone a vibrar el cristal y el momento en que deja de escucharse. Durante ese tiempo tomo las resonancias del material para construir otra voz. La energía que queda en cada pieza influye en la elección del siguiente gesto.
 
