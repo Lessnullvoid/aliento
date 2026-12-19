@@ -1,4 +1,10 @@
-# Sintetizador simpático
+# SuperCollider · Aliento
+
+La interfaz de ocho voces se inicia desde [Aliento.scd](Aliento.scd). El [manual de operación](aire/README.md) incluye el ruteo de entradas, el procesamiento y la secuencia de motores.
+
+## Configuración anterior con Pico RP2040
+
+Los archivos A.scd, B.scd y C.scd corresponden a la instalación anterior con el octeto y los dos dúos. Esta variante usa salidas auxiliares independientes.
 
 La señal del micrófono de contacto alimenta el banco de resonadores y controla la amplitud de los parciales. El timbre cambia durante el ataque y el decaimiento de cada cristal.
 
