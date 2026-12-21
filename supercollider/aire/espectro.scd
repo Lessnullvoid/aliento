@@ -1,5 +1,5 @@
 // Servidor dedicado. 32–39 excitaciones, 40–41 directo, 42 mono o 42–43 estéreo.
-// Buses de control 0–2 transporte, 32–127 actividad, 128–255 envolventes y controles.
+// Buses de control 0–2 transporte, 3–10 turnos de voz, 32–127 actividad, 128–255 envolventes y controles.
 { |canales = 0, cristales = 8, par = 1|
     var entrada, instrumento, salida, ajustes, construir, procesos;
     // Controles compartidos con la pestaña Ambiente. Clave, rótulo, unidad,
@@ -25,8 +25,8 @@
     var timbres = [
         ["Cuerpo",  [0.50,1,2,3],          [0.58,0.42,0.09,0.02,0.035],0.54,1.10,-0.46,0.5,0,0],
         ["Campana", [1,2.001,3,4.002],    [0.29,0.35,0.24,0.18,0.115],0.018,0.78,0.22,0,0,0],
-        ["Bordón",  [0.25,0.50,0.749,1],   [0.69,0.32,0.23,0.09,0.018],2.10,1.42,-0.58,1,0,0],
-        ["Soplo",   [1.333,2.667,5.333,8],  [0.23,0.32,0.09,0.04,0.045],2.65,0.98,0.41,4,0,1.52],
+        ["Bordón",  [0.5,1,1.5,2],         [0.54,0.14,0.043,0,0],2.10,1.42,-0.48,0.35,0,0],
+        ["Soplo",   [4/3,8/3,4,16/3],     [0.30,0.095,0.022,0,0],2.65,0.98,0.10,1.3,0,0],
         ["Gota",    [2,4,5,6],    [0.50,0.19,0.15,0.08,0.090],0.012,0.24,0.12,0,0,0],
         ["Batido",  [1.50,1.502,0.75,3],   [0.39,0.37,0.13,0.07,0.035],0.26,1.03,-0.05,0,0,0],
         ["Coro",    [1,1.25,1.5,2.001],    [0.30,0.24,0.32,0.19,0.042],3.15,1.48,-0.18,5,0,0],
@@ -57,13 +57,18 @@
     // 02 · ENTRADA. Archivo reparte ataques. Line In conserva un canal por cristal.
     entrada = SynthDef(\alientoEntrada, { |buf=0, t_buscar=0, inicio=0, sensibilidad=1, umbral=(-38)|
         var fuente, rutas, directo, posicion=0, pico, indice=(-1);
+        // Fuera del patrón se abren las ocho rutas. Durante la secuencia
+        // sólo las filas de la partitura alimentan la síntesis y el directo.
+        var turnos=\turnos.kr(1 ! 8), abiertas=turnos.keep(cantidad);
+        var puertas=Slew.kr(turnos,8,12), comun=puertas.reduce('max');
         var ganancia=Lag.kr(sensibilidad.clip(0.1,16),0.12);
+        ReplaceOut.kr(3,puertas);
         if(canales == 0) {
-            var fin=BufFrames.kr(buf), rapido, referencia, nuevo, contador, mono;
+            var fin=BufFrames.kr(buf), rapido, referencia, nuevo, contador, mono, turno, vigente;
             var fase=Phasor.ar(t_buscar,BufRateScale.kr(buf),0,fin,inicio.clip(0,0.99999)*fin);
             fuente=HPF.ar(LeakDC.ar(BufRd.ar(2,buf,fase,loop:1)),48) * ganancia;
             posicion=A2K.kr(fase) / fin.max(1);
-            directo=fuente;
+            directo=fuente*comun;
             rapido=LagUD.kr(Amplitude.kr(fuente,0.001,0.18).reduce('max'),0.065,0.26);
             referencia=Lag.kr(rapido,1.6);
             // Un ascenso rápido por encima del fondo abre una sola ruta.
@@ -71,16 +76,27 @@
                 (HPZ1.kr(Schmidt.kr(rapido,umbral.dbamp*0.45,umbral.dbamp)) > 0)
                 + ((rapido > umbral.dbamp) * (rapido > (referencia*2.1))),0.24
             );
+            // Asignar sólo al detectar un ataque. Si cambia el turno durante
+            // una nota sostenida no se dispara una nota nueva en otra fila.
+            nuevo=(HPZ1.kr(nuevo)>0)*(abiertas.sum>0);
             contador=PulseCount.kr(nuevo);
-            indice=(contador-1) % cantidad;
+            turno=((contador-1)%abiertas.sum.max(1))+1;
+            indice=Latch.kr(Mix(abiertas.integrate.collect { |acum,i|
+                ((acum-turno).abs<0.5)*abiertas[i]*i
+            }),nuevo);
+            // Una nota que cedió su lugar no vuelve al abrirse la misma fila.
+            vigente=SetResetFF.kr(nuevo,1-Select.kr(indice,abiertas));
             mono=Mix(fuente)*0.5;
             rutas=cantidad.collect { |i|
-                mono * K2A.ar(((indice-i).abs < 0.5) * (contador>0))
+                mono * K2A.ar(((indice-i).abs < 0.5) * vigente)
             };
-            indice=Select.kr(contador>0,[-1,indice]);
+            indice=Select.kr(vigente,[-1,indice]);
         } {
             fuente=HPF.ar(LeakDC.ar(SoundIn.ar((0..(canales-1))).asArray),48) * ganancia;
-            rutas=fuente;
+            // Capturar el frente completo de un pulso corto. Suavizar sólo
+            // la escucha directa y la salida de las voces, después del análisis.
+            rutas=fuente*abiertas;
+            fuente=fuente*puertas.keep(canales);
             directo=if(canales==1) { fuente[0] ! 2 } {
                 if(canales==2) { fuente } { Splay.ar(fuente,0.85) }
             };
@@ -95,6 +111,7 @@
     instrumento = SynthDef(\alientoEspectral, { |i=0, tono=0, cents=0, timbre=0, panorama=0,
         volumen=80, habilitada=1, ciclo=13, cola=12|
         var x, env, memoria, energia, aire, razon, nivel, actividad;
+        var turno=In.kr(3+i,1);
         var perfil=timbre.round.clip(0,timbres.size-1);
         // Select opera sobre los parámetros, sin ejecutar doce bancos en paralelo.
         var valor={ |col| Lag.kr(Select.kr(perfil,timbres.collect { |fila| fila[col] }),0.095) };
@@ -111,6 +128,9 @@
         curva=1+(brillo * [-1,-0.8,-0.45,-0.30,-0.15,0,0.12,0.3,0.5,0.75,1]);
         cuerpo=(energia*curva)/(1+(memoria*0.8));
         caida=Lag.kr(cola.clip(1,36),0.8)*caida;
+        // Vaciar la memoria de una voz que cede su lugar antes de reabrirla.
+        cuerpo=cuerpo*(turno>0);
+        caida=Select.kr(turno>0,[0.035,caida]);
         energia=LagUD.kr(cuerpo,ataque,caida * Array.series(11,1.3,-0.05));
         // Los parciales altos desaparecen antes que el cuerpo de la resonancia.
         borde=LagUD.kr(cuerpo,ataque*0.55,caida*0.25);
@@ -136,15 +156,15 @@
             // La referencia desplaza la síntesis, nunca los filtros del micrófono.
             var base=intervalos*Lag.kr(referencia.clip(165,330),0.38)*razon;
             var r=ficha[1], p=ficha[2], techo=SampleRate.ir*0.44;
-            var nivel=[0.82,1,1.14,2.92,0.86,1.04,1.67,1.88,0.76,1.32,1.27,0.64][k];
-            var seno, parcial, suma, golpe, soplo, campo, vidrio;
+            var nivel=[0.82,1,0.92,2.15,0.86,1.04,1.67,1.88,0.76,1.32,1.27,0.64][k];
+            var seno, parcial, suma, golpe, friccion, campo, vidrio;
             seno={ |hz,amp|
                 SinOsc.ar(hz.min(techo),0,amp*(techo-hz).linlin(0,900,0,1))
             };
             parcial={ |j| seno.(base*r[j],p[j]*if(j<2){a}{b}) };
             suma={ Mix(parcial.(0)+parcial.(1)+parcial.(2)+parcial.(3)) };
             golpe={ Trig1.kr(Schmidt.kr(presion,0.08,0.26),0.015) };
-            soplo={
+            friccion={
                 var viento=BPF.ar(PinkNoise.ar,[710,2080]*razon,[0.16,0.23]);
                 Mix(viento * [a.keep(5).sum,a.drop(5).sum])*ficha[8]
             };
@@ -159,13 +179,18 @@
                         + (Ringz.ar(impulso,base*r[3],1.3)*b);
                     Mix(parcial.(0)+parcial.(1)+(metal*0.14))
                 },
-                2, { // Bordón · triángulos subarmónicos con corte dependiente de la presión.
-                    var grave=LFTri.ar(base*r[0],0,p[0]*a);
-                    LPF.ar(Mix(grave+parcial.(1)+parcial.(2)),320+(presion*420))
+                2, { // Bordón · un solo grave y dos armónicos exactos.
+                    // Las once bandas aportan energía sin acumular subgraves vecinos.
+                    var fondo=Lag.kr(a.squared.sum.sqrt,0.24);
+                    var luz=Lag.kr(b.squared.sum.sqrt,0.30);
+                    var hz=base[0];
+                    seno.(hz*r[0],p[0]*fondo) + seno.(hz*r[1],p[1]*fondo)
+                        + seno.(hz*r[2],p[2]*luz)
                 },
-                3, { // Soplo · ruido rosa en once resonadores y dos formantes.
-                    var aire=BPF.ar(PinkNoise.ar,(base*2.67).min(techo),0.065);
-                    Mix(parcial.(0)+(parcial.(1)*0.55)+(aire*a*1.35))+soplo.value
+                3, { // Soplo · la respiración abre los armónicos sin ruido rosa.
+                    var aire=SinOsc.kr(0.13,i*0.71).range(0.32,1);
+                    var brillo=0.6+(0.4*Lag.kr(presion,0.55));
+                    Mix(parcial.(0)+(parcial.(1)*aire)+(parcial.(2)*aire*brillo))
                 },
                 4, { // Gota · FM de índice decreciente y caída de tono inicial.
                     var indice=(gesto*0.94)+(presion*0.22);
@@ -191,12 +216,12 @@
                 },
                 9, { // Arco · saturación suave con vibrato y ruido de fricción.
                     var frotado=SinOsc.ar(base*r[0],0,1.2+(presion*1.8)).tanh;
-                    Mix((frotado*a*0.46)+parcial.(1)+parcial.(2))+soplo.value
+                    Mix((frotado*a*0.46)+parcial.(1)+parcial.(2))+friccion.value
                 },
                 10, { // Fuelle · síntesis sustractiva con apertura periódica del filtro.
                     var fuelle=SinOsc.kr(ficha[7]).range(0.25,1);
                     var lengueta=Mix(VarSaw.ar(base*r[1],0,0.22,a*0.68)+parcial.(0));
-                    RLPF.ar(lengueta,380+(fuelle*650)+(presion*180),0.64)*fuelle+soplo.value
+                    RLPF.ar(lengueta,380+(fuelle*650)+(presion*180),0.64)*fuelle+friccion.value
                 },
                 11, { // Celesta · parciales agudos y dos ecos de distinta duración.
                     var cristal=suma.value;
@@ -208,6 +233,7 @@
             // Compensar la suma de parciales dentro de cada voz antes del paneo.
             campo=campo*LagUD.kr((Amplitude.kr(campo,0.012,0.68)/0.31).max(1).sqrt.reciprocal,0.22,0.012);
             campo=campo*EnvGen.kr(Env.asr(0.055,1,0.055,0),puerta,doneAction:2);
+            campo=campo*In.kr(3+i,1);
             if(duo) { Out.ar(42,campo) } {
                 Out.ar(42,Pan2.ar(campo,Lag.kr(pan.clip(-100,100)/100,0.12)))
             };
@@ -262,6 +288,9 @@
         maximo=Lag.kr(limite.clip(-24,-6).dbamp,0.12);
         out=Limiter.ar(out/maximo,1,0.012)*maximo;
         out=out*EnvGen.kr(Env.asr(0.35,1,0.16),puerta,doneAction:2);
+        // Cierre común después del delay, la sala y el limitador. El último
+        // paso sonoro incluye la bajada para que la pausa quede en cero.
+        out=out*In.kr(3,8).reduce('max');
         Out.ar(0,out);
         lecturas=In.kr(32,96).clump(12);
         bandas=lecturas.collect { |r| r.keep(11) }.sum;

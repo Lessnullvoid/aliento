@@ -23,7 +23,9 @@ var datos = 0 ! 24, ruta, duracion = 0, posicion = 0, nombreArchivo = "Seleccion
 var cargando = false, activo = false, vivo = true, servidor, voz, buffer, listener, generacion = 0;
 var tabAmb, zonaAmb, estadoAmb, archivoAmb, controlesAmb, guardarAmb, cargarAmb;
 var parametros = (ciclo: 13, cola: 12, mezcla: 0.88, nivel: 0.25, sensibilidad: 1.0, umbral: -38);
-var paso = -1, hilos, compas, filas, reja, armar, enviar;
+var paso = -1, hilos, compas, filas, armar, enviar;
+var plan, vuelta=0, automatico=true, nuevo=false, generar, variacion, infoPatron;
+var dibujar, calcular, editar, turnos, aplicarTurnos, mascara=1 ! 8;
 var secuencia = 0, cmd, tempo, fijar;
 var red=leer.("red.scd").value, tabRed, zonaRed, campos, iniciales, textoRed, actualizarRed, editarRed;
 var validarRed, estadoFila, resumen, cortes=Array.newClear(8), errorLectura=false;
@@ -179,7 +181,7 @@ tabRed = boton.(368,363,97,30,["Red ESP32","Red ESP32"],texto,{ cambiar.(\red) }
 tabSistema=boton.(470,363,83,30,["Sistema","Sistema"],texto,{ cambiar.(\sistema) });
 etiqueta.(566,364,35,28,"BPM",12,gris,true);
 tempo = 48;
-bpm = caja.(602,366,51,16,160,tempo,{ |x| tempo=x });
+bpm = caja.(602,366,51,16,160,tempo,{ |x| tempo=x; editar.value });
 botonRitmo = boton.(662,363,125,30,["Iniciar patrón","Parar patrón"],texto,{ |b|
     if(b.value==1) { compas.value } { stopRitmo.value }
 });
@@ -198,43 +200,72 @@ filas = Array.fill(8, { |i|
     cortes[i]=boton.(29,y,64,23,[titulo,titulo],texto,{ |b|
         fila[\activo] = b.value==1;
         if(b.value==0) { enviar.(i,'/aliento/corte', i+1) };
-        grilla.refresh
+        if(b.value==0 and: { hilos.notNil }) {
+            var m=mascara.copy; m[i]=0; aplicarTurnos.(m)
+        };
+        editar.value
     }).value_(1);
-    caja.(101,y,56,0,16,fila[\pulsos],{ |v| fila[\pulsos]=v; grilla.refresh });
-    caja.(170,y,55,0,15,fila[\giro],{ |v| fila[\giro]=v; grilla.refresh });
+    caja.(101,y,56,0,16,fila[\pulsos],{ |v| fila[\pulsos]=v; editar.value });
+    caja.(170,y,55,0,15,fila[\giro],{ |v| fila[\giro]=v; editar.value });
     boton.(236,y,91,23,["Pulso","Barrido"],texto,{ |b|
-        fila[\modo]=b.value; fin.visible=(b.value==1); grilla.refresh
+        fila[\modo]=b.value; fin.visible=(b.value==1); editar.value
     }).value_(fila[\modo]);
-    caja.(338,y,65,30,280,fila[\inicial],{ |v| fila[\inicial]=v });
-    fin = caja.(413,y,65,30,280,fila[\final],{ |v| fila[\final]=v });
+    caja.(338,y,65,30,280,fila[\inicial],{ |v| fila[\inicial]=v; editar.value });
+    fin = caja.(413,y,65,30,280,fila[\final],{ |v| fila[\final]=v; editar.value });
     fin.visible=(fila[\modo]==1);
-    caja.(489,y,68,40,16000,fila[\ms],{ |v| fila[\ms]=v });
+    caja.(489,y,68,40,16000,fila[\ms],{ |v| fila[\ms]=v; editar.value });
     gruposMotor[i]=padre.children.drop(desde); fines[i]=fin;
     fila
 });
-reja = { |f,i| f[\activo] and: { euclides.value(i,f[\pulsos],f[\giro]) } };
+// La grilla muestra sólo los eventos aceptados y distingue los barridos
+// sostenidos de los nuevos ataques. La franja gris es una pausa común.
+calcular={ plan=euclides.(filas.keep(cristales),tempo,vuelta) };
+dibujar={
+    var actual=plan[\pasos][paso.max(0)], estado;
+    estado=if(paso<0) { "Máx. " ++ plan[\cupo] ++ " voces" } {
+        if(actual[\pausa]) { "Silencio" } { "Voces " ++ mascara.sum.asInteger ++ " / " ++ plan[\cupo] }
+    };
+    infoPatron.string="Patrón " ++ (vuelta+1) ++ "     /     " ++ estado ++ "     /     Pausa " ++ plan[\pausa] ++ " pasos";
+    infoPatron.stringColor=if(paso>=0 and: { actual[\pausa] }) { rojo } { gris };
+    grilla.refresh
+};
+editar={
+    if(hilos.isNil) { calcular.value; dibujar.value } { grilla.refresh }
+};
 grilla = UserView(padre,Rect(569,28,384,232)).drawFunc_({
     filas.keep(cristales).do { |f,j|
-        var color = if(f[\modo]==1){acento}{naranja};
-        16.do { |i|
+        var modo=plan[\filas][j][\modo], color=if(modo==1){acento}{naranja};
+        plan[\pasos].do { |celda,i|
             var x=i*24, y=j*29;
-            Pen.fillColor = if(paso==i){grafito}{if(i%4==0){panel}{fondo}};
+            Pen.fillColor=if(paso==i){grafito}{if(celda[\pausa]){linea}{if(i%4==0){panel}{fondo}}};
             Pen.addRoundedRect(Rect(x+1,y,22,23),4,4); Pen.fill;
-            if(reja.(f,i)) {
-                Pen.fillColor = if(paso==i){Color.white}{color};
-                if(f[\modo]==1) {
-                    Pen.addRoundedRect(Rect(x+5,y+8,14,7),3.5,3.5); Pen.fill
-                } { Pen.fillOval(Rect(x+7,y+7,10,10)) };
-            } {
-                Pen.fillColor = if(paso==i){gris}{linea};
-                Pen.fillOval(Rect(x+10,y+10,4,4))
-            }
+            Pen.fillColor=if(paso==i){Color.white}{color};
+            case
+                { celda[\pausa] } { nil }
+                { f[\activo] and: { celda[\ms][j]>0 } } {
+                    if(modo==1) {
+                        Pen.addRoundedRect(Rect(x+5,y+8,14,7),3.5,3.5); Pen.fill
+                    } { Pen.fillOval(Rect(x+7,y+7,10,10)) }
+                }
+                { f[\activo] and: { celda[\motores].includes(j) } } {
+                    Pen.fillRect(Rect(x+3,y+11,18,2))
+                }
+                { true } {
+                    Pen.fillColor=if(paso==i){gris}{linea};
+                    Pen.fillOval(Rect(x+10,y+10,4,4))
+                }
         }
     }
 });
 lineaH.(663);
-boton.(27,670,178,30,["Configurar red ESP32"],texto,{ cambiar.(\red) });
-etiqueta.(218,671,734,28,"Inicio y fin en pasos/s    /    Duración en ms    /    El número silencia el motor",12,gris,false,\right);
+variacion=menu.(27,671,146,["Evolución","Fijo"]).action_({ |b| automatico=b.value==0 });
+generar=boton.(183,670,146,30,["Nuevo patrón"],texto,{
+    if(hilos.isNil) { vuelta=vuelta+1; editar.value } {
+        nuevo=true; generar.states=[["En espera",rojo,panel]]
+    }
+});
+infoPatron=etiqueta.(340,671,365,28,"",12,gris,true,\center);
+etiqueta.(710,671,243,28,"Inicio y fin en pasos/s   ·   Dur. en ms",12,gris,false,\right);
 padre=CompositeView(w,Rect(0,397,980,313)).background_(fondo); zonaRed=padre;
 [["MOTOR",28,78],["DIRECCIÓN IPv4",121,213],["PUERTO UDP",350,105],["ESTADO OSC",484,175]].do { |e|
     etiqueta.(e[1],400,e[2],23,e[0],11,gris,true,\center)
@@ -534,7 +565,7 @@ cambiarPerfil={ |n|
         ui[\perfilActivo]=clavePerfil.(n,par)
     };
     elegirPerfil.(n);
-    grilla.refresh; medidor.refresh; actualizar.value
+    calcular.value; dibujar.value; medidor.refresh; actualizar.value
 };
 cambiar={ |vista|
     zonaAmb.visible=(vista==\ambiente); tabAmb.value=(vista==\ambiente).asInteger;
@@ -625,31 +656,65 @@ armar = { |activar|
         }
     }
 };
+// 06b · El reloj comparte la partitura de la pantalla. Antes de abrir una
+// plaza nueva se extingue la anterior. Al entrar en pausa se cortan todas
+// las placas, incluso si se perdió un mensaje previo por Wi-Fi.
+turnos={ |celda|
+    8.collect { |i| (celda[\voces].includes(i) and: { filas[i][\activo] }).asInteger }
+};
+aplicarTurnos={ |valores|
+    mascara=valores;
+    lector !? { lector.setn(\turnos,mascara) }
+};
 compas = {
     paso = -1;
+    aplicarTurnos.(0 ! 8);
     hilos = Routine({
+        0.14.wait;
         loop {
-            var intervalo = 60.0 / tempo;
+            var celda, siguiente, intervalo;
             paso = (paso+1)%16;
+            if(paso==0) {
+                if(nuevo) { vuelta=vuelta+1; nuevo=false };
+                calcular.value
+            };
+            celda=plan[\pasos][paso]; intervalo=plan[\intervalo];
+            aplicarTurnos.(turnos.(celda));
             if(red[\activa].value) {
                 secuencia = (secuencia+1) % 2000000000;
-                filas.keep(cristales).do { |f,i|
-                    if(reja.(f,paso)) {
-                        enviar.(i,'/aliento/motor',secuencia,i+1,f[\modo],f[\inicial],
-                            if(f[\modo]==0){f[\inicial]}{f[\final]},f[\ms])
+                plan[\filas].do { |f,i|
+                    if(celda[\pausa]) {
+                        enviar.(i,'/aliento/corte',i+1)
+                    } {
+                        if(filas[i][\activo] and: { celda[\ms][i]>0 }) {
+                            enviar.(i,'/aliento/motor',secuencia,i+1,f[\modo],f[\inicial],
+                                if(f[\modo]==0){f[\inicial]}{f[\final]},celda[\ms][i])
+                        }
                     }
-                };
+                }
             };
-            { if(vivo) { grilla.refresh } }.defer;
-            intervalo.wait;
+            { if(vivo) {
+                if(nuevo.not) { generar.states=[["Nuevo patrón",texto,panel]] };
+                dibujar.value
+            } }.defer;
+            // Reservar tiempo para la rampa de salida antes del siguiente paso.
+            (intervalo-0.14).wait;
+            siguiente=turnos.(plan[\pasos].wrapAt(paso+1));
+            aplicarTurnos.(mascara*siguiente);
+            0.14.wait;
+            if(paso==15 and: { automatico }) { nuevo=true }
         }
     }).play(SystemClock)
 };
-stopRitmo = {
+stopRitmo = { |conservar=true|
     hilos !? { hilos.stop; hilos=nil };
-    paso = -1;
+    paso = -1; nuevo=false;
     stopRed.value;
-    if(vivo) { botonRitmo.value=0; grilla.refresh }
+    if(vivo) {
+        if(conservar) { aplicarTurnos.(1 ! 8) } { mascara=1 ! 8 };
+        generar.states=[["Nuevo patrón",texto,panel]];
+        botonRitmo.value=0; editar.value
+    }
 };
 borrar = { |archivo| if(archivo.notNil and: { File.exists(archivo) }) { File.delete(archivo) } };
 actualizar = {
@@ -733,6 +798,8 @@ preparar = { |srv,token,canales|
                 });
                 id=primero+9;
                 voz=Synth.basicNew(\alientoSala,srv,id);
+                // Aplicar el turno vigente incluso si el servidor arrancó a media frase.
+                mensajes=mensajes.add([\n_setn,primero,\turnos,8] ++ mascara);
                 srv.sendBundle(nil,*mensajes);
                 listener=OSCFunc({ |m|
                     if(m[1]==id) {
@@ -776,7 +843,7 @@ reproducir = {
         },AppClock)
     } { audio.value=activo.asInteger }
 };
-parar = { stopRitmo.value; detenerAudio.value };
+parar = { stopRitmo.(false); detenerAudio.value };
 cmd = { { if(vivo) { parar.value } }.defer };
 CmdPeriod.add(cmd);
 cerrar = {
@@ -790,6 +857,7 @@ w.onClose_(cerrar);
 ui.putAll((cerrar:cerrar, abrir:abrir, audio:audio, fuente:fuente, canales:entradas,
     ambiente:controlesAmb, guardarAmbiente:guardarAmb,
     par:menuPar, guardarVoces:guardarVoces, perfiles:opcionesPerfil, aplicar:aplicarPerfil, sistema:{ [cristales,salidas] }, servidor:{ servidor },
+    patron:{ plan }, modo:variacion, nuevo:generar, bpm:bpm, paso:{ paso }, turnos:{ mascara },
     ritmo:botonRitmo, osc:botonRed, esp:campos, guardarRed:guardarRed, cortes:cortes, estado:estado,
     red:redInfo, parametros:parametros, filas:filas, detener:parar, posicion:fijar,
     voces:config, ajustar:ajustar, vista:cambiar, controles:controles, modular:modular,

@@ -2,7 +2,7 @@
 
 Instrumento electroacústico para cristales de Tania Candiani.
 
-[**Descargar para Raspberry Pi**](https://github.com/Lessnullvoid/aliento/releases/download/v0.2.0/Aliento-Raspberry-Pi.zip) · [Instalación y arranque](INSTALACION.md) · [SuperCollider](supercollider/Aliento.scd) · [ESP32](esp32/README.md)
+[Versiones publicadas](https://github.com/Lessnullvoid/aliento/releases) · [Instalación y arranque](INSTALACION.md) · [SuperCollider](supercollider/Aliento.scd) · [ESP32](esp32/README.md)
 
 Cada conjunto funciona con una Raspberry Pi. SuperCollider organiza el movimiento de los motores y procesa el audio de los cristales. El patrón determina cuándo se mueve cada motor. La vibración que recoge el micrófono de contacto determina cómo suena la voz.
 
@@ -20,7 +20,7 @@ Cada fila del [secuenciador](supercollider/aire/euclides.scd) distribuye pulsos 
 
 ![Captura por contacto o archivo, procesamiento en SuperCollider y salida a bocinas](mapas/audio.svg)
 
-En **Line In**, el canal 1 alimenta la voz 1 y así sucesivamente. Las voces se suman cuando coinciden las excitaciones. En **Archivo**, cada ataque detectado en un MP3 o WAV local pasa a la siguiente voz. Las colas se superponen. La mezcla de salida se dirige a las bocinas.
+En **Line In**, el canal 1 alimenta la voz 1 y así sucesivamente. Las voces se suman cuando coinciden las excitaciones. En **Archivo**, cada ataque detectado en un MP3 o WAV local pasa a la siguiente voz. Con el patrón detenido, las colas se superponen libremente. Con el patrón en marcha, cada conjunto reserva hasta cuatro voces en el octeto y dos en el dúo. La mezcla de salida se dirige a las bocinas.
 
 ## Arranque
 
@@ -86,8 +86,8 @@ Todas las voces analizan las mismas once bandas del micrófono. Cada timbre conv
 |---|---|---|---|
 | Octeto 1 | Cuerpo | Suma de senoidales y suboctava | Centro grave, ataque redondo |
 | Octeto 2 | Campana | Resonadores excitados por el ataque y parciales cercanos a la serie armónica | Golpe metálico con decaimientos separados |
-| Octeto 3 | Bordón | Triángulos subarmónicos y filtro controlado por la señal | Grave sostenido que entra lentamente |
-| Octeto 4 | Soplo | Ruido rosa filtrado por bandas y formantes | Aire con altura difusa |
+| Octeto 3 | Bordón | Una fundamental senoidal a la mitad de la referencia y dos armónicos exactos | Grave estable de entrada lenta |
+| Octeto 4 | Soplo | Parciales senoidales con apertura lenta del segundo y tercer armónicos | Respiración tonal, sin ruido añadido |
 | Octeto 5 | Gota | Modulación de fase senoidal con índice decreciente | Ataque agudo y breve caída de tono |
 | Octeto 6 | Batido | Osciladores separados un 0.13 % | Pulsación por interferencia |
 | Octeto 7 | Coro | Acorde y retardos modulados | Varias alturas que crecen y se desplazan |
@@ -103,7 +103,11 @@ Para comparar, ajustar **Síntesis** al 100 %, igualar la afinación y cambiar *
 
 ![Patrón de motores de 16 pasos](docs/capturas/motores.png)
 
-**Pulsos** fija el número de eventos por ciclo. **Giro** desplaza su posición. Un punto representa un pulso de velocidad constante y una barra representa un barrido. **Dur. ms** define la duración de cada evento. La velocidad se expresa en medios pasos por segundo. Un evento nuevo sustituye al anterior en esa fila.
+En **Motores**, pulsar **Iniciar patrón**. El modo **Evolución** modifica automáticamente el giro, la densidad y la pausa de cada ciclo de 16 pasos. **Fijo** repite la variación actual. **Nuevo patrón** avanza una variación sin perder los ajustes de las filas.
+
+El octeto alterna frases de dos, tres y cuatro voces como máximo. Cada dúo utiliza hasta dos. Los barridos en curso y las colas de síntesis ocupan una plaza. Las últimas dos, tres o cuatro columnas grises corresponden a una pausa común de motores y audio. A 48 BPM equivalen a 2.5, 3.75 o 5 segundos. El archivo sigue avanzando durante la pausa.
+
+**Pulsos** y **Giro** definen el patrón de base. El punto indica un pulso, la barra un barrido y la línea fina la continuación de un movimiento. **Dur. ms** indica la duración solicitada. El [generador](supercollider/aire/README.md#canales-euclidianos) la acorta cuando invade la pausa. El botón numerado silencia la fila. El tempo y los demás ajustes se aplican al siguiente ciclo durante la reproducción.
 
 ![Tabla de direcciones por motor](docs/capturas/red.png)
 
