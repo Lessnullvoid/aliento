@@ -1,12 +1,12 @@
-// Plan de 16 pasos. La pantalla, el transporte OSC y las puertas de audio
-// leen la misma partitura. Los ajustes escritos en cada fila se conservan.
+// La grilla y el transporte OSC comparten un plan de 16 pasos.
+// El cupo limita movimientos simultáneos. La síntesis se procesa por separado.
 { |filas, bpm=48, vuelta=0|
     var n=filas.size, pasoMs=60000.0/bpm;
     // Alternar frases de conjunto con pasajes de dos y tres cristales.
     var cupo=n.min([4,3,2,3,4,4,3,2].wrapAt(vuelta));
     var pausa=[2,3,4,3].wrapAt(vuelta), largo=16-pausa;
     var densidad=[1,0.82,0.58,0.7,0.88,1,0.75,0.64].wrapAt(vuelta);
-    var fin=0 ! n, recientes=[], usos=0 ! n, pasos, patrones;
+    var fin=0 ! n, usos=0 ! n, pasos, patrones;
     // Las filas se desplazan a velocidades distintas. Cada ocho vueltas
     // cambia también la posición relativa de los ataques entre cristales.
     patrones=filas.collect { |f,i|
@@ -32,15 +32,10 @@
                 ms[i]=filas[i][\ms].min((((largo-j)*pasoMs)-100).floor.asInteger);
                 fin[i]=ahora+ms[i]+100;
                 usos[i]=usos[i]+1;
-                ocupados=ocupados.add(i);
                 enMarcha=enMarcha.add(i)
             };
-            // El decaimiento ocupa una plaza hasta que entra otra voz.
-            recientes=(ocupados ++ recientes.reject { |i| ocupados.includes(i) }).keep(cupo)
-        } {
-            recientes=[]
         };
-        (ms:ms, motores:enMarcha, voces:recientes, pausa:pausaGlobal)
+        (ms:ms, motores:enMarcha, pausa:pausaGlobal)
     };
     (pasos:pasos, pausa:pausa, cupo:cupo, intervalo:pasoMs/1000, vuelta:vuelta, filas:filas.collect(_.copy))
 }

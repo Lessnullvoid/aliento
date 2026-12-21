@@ -2,7 +2,7 @@
 
 Instrumento electroacústico para cristales de Tania Candiani.
 
-[**Descargar 0.3.0 para Raspberry Pi**](https://github.com/Lessnullvoid/aliento/releases/download/v0.3.0/Aliento-Raspberry-Pi.zip) · [Instalación y arranque](INSTALACION.md) · [SuperCollider](supercollider/Aliento.scd) · [ESP32](esp32/README.md)
+[Versiones publicadas](https://github.com/Lessnullvoid/aliento/releases) · [Instalación y arranque](INSTALACION.md) · [SuperCollider](supercollider/Aliento.scd) · [ESP32](esp32/README.md)
 
 Cada conjunto funciona con una Raspberry Pi. SuperCollider organiza el movimiento de los motores y procesa el audio de los cristales. El patrón determina cuándo se mueve cada motor. La vibración que recoge el micrófono de contacto determina cómo suena la voz.
 
@@ -20,7 +20,7 @@ Cada fila del [secuenciador](supercollider/aire/euclides.scd) distribuye pulsos 
 
 ![Captura por contacto o archivo, procesamiento en SuperCollider y salida a bocinas](mapas/audio.svg)
 
-En **Line In**, el canal 1 alimenta la voz 1 y así sucesivamente. Las voces se suman cuando coinciden las excitaciones. En **Archivo**, cada ataque detectado en un MP3 o WAV local pasa a la siguiente voz. Con el patrón detenido, las colas se superponen libremente. Con el patrón en marcha, cada conjunto reserva hasta cuatro voces en el octeto y dos en el dúo. La mezcla de salida se dirige a las bocinas.
+En **Line In**, el canal 1 alimenta la voz 1 y así sucesivamente. Las voces se suman cuando coinciden las excitaciones. En **Archivo**, cada ataque detectado en un MP3 o WAV local pasa a la siguiente voz. Las voces siguen la señal de entrada y conservan sus colas al iniciar, cambiar o detener el patrón. La mezcla de salida se dirige a las bocinas.
 
 ## Arranque
 
@@ -105,9 +105,9 @@ Para comparar, ajustar **Síntesis** al 100 %, igualar la afinación y cambiar *
 
 En **Motores**, pulsar **Iniciar patrón**. El modo **Evolución** modifica automáticamente el giro, la densidad y la pausa de cada ciclo de 16 pasos. **Fijo** repite la variación actual. **Nuevo patrón** avanza una variación sin perder los ajustes de las filas.
 
-El octeto alterna frases de dos, tres y cuatro voces como máximo. Cada dúo utiliza hasta dos. Los barridos en curso y las colas de síntesis ocupan una plaza. Las últimas dos, tres o cuatro columnas grises corresponden a una pausa común de motores y audio. A 48 BPM equivalen a 2.5, 3.75 o 5 segundos. El archivo sigue avanzando durante la pausa.
+El octeto alterna frases con un máximo de dos, tres o cuatro motores simultáneos. Cada dúo utiliza hasta dos. Los barridos en curso cuentan para ese límite. Las últimas dos, tres o cuatro columnas grises indican una pausa de los motores. A 48 BPM equivalen a 2.5, 3.75 o 5 segundos. Durante la pausa, las entradas siguen abiertas y las resonancias, el delay y la reverberación decaen de forma natural. Pueden coincidir más de cuatro colas de síntesis en el octeto.
 
-**Pulsos** y **Giro** definen el patrón de base. El punto indica un pulso, la barra un barrido y la línea fina la continuación de un movimiento. **Dur. ms** indica la duración solicitada. El [generador](supercollider/aire/README.md#canales-euclidianos) la acorta cuando invade la pausa. El botón numerado silencia la fila. El tempo y los demás ajustes se aplican al siguiente ciclo durante la reproducción.
+**Pulsos** y **Giro** definen el patrón de base. El punto indica un pulso, la barra un barrido y la línea fina la continuación de un movimiento. **Dur. ms** indica la duración solicitada. El [generador](supercollider/aire/README.md#canales-euclidianos) la acorta cuando invade la pausa. El botón numerado detiene el motor. Para silenciar la síntesis, usar el número de la fila en **Voces espectrales**. El tempo y los demás ajustes se aplican al siguiente ciclo durante la reproducción.
 
 ![Tabla de direcciones por motor](docs/capturas/red.png)
 

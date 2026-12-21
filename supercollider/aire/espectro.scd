@@ -1,5 +1,5 @@
 // Servidor dedicado. 32–39 excitaciones, 40–41 directo, 42 mono o 42–43 estéreo.
-// Buses de control 0–2 transporte, 3–10 turnos de voz, 32–127 actividad, 128–255 envolventes y controles.
+// Buses de control 0–2 transporte, 32–127 actividad, 128–255 envolventes y controles.
 { |canales = 0, cristales = 8, par = 1|
     var entrada, instrumento, salida, ajustes, construir, procesos;
     // Controles compartidos con la pestaña Ambiente. Clave, rótulo, unidad,
@@ -54,21 +54,18 @@
             ajustes[i][\panorama]=0
         }
     };
+    // La detección y las colas dependen sólo del audio del cristal o del archivo.
+    // Una pausa de los motores deja que el vidrio se extinga de forma natural.
     // 02 · ENTRADA. Archivo reparte ataques. Line In conserva un canal por cristal.
     entrada = SynthDef(\alientoEntrada, { |buf=0, t_buscar=0, inicio=0, sensibilidad=1, umbral=(-38)|
         var fuente, rutas, directo, posicion=0, pico, indice=(-1);
-        // Fuera del patrón se abren las ocho rutas. Durante la secuencia
-        // sólo las filas de la partitura alimentan la síntesis y el directo.
-        var turnos=\turnos.kr(1 ! 8), abiertas=turnos.keep(cantidad);
-        var puertas=Slew.kr(turnos,8,12), comun=puertas.reduce('max');
         var ganancia=Lag.kr(sensibilidad.clip(0.1,16),0.12);
-        ReplaceOut.kr(3,puertas);
         if(canales == 0) {
-            var fin=BufFrames.kr(buf), rapido, referencia, nuevo, contador, mono, turno, vigente;
+            var fin=BufFrames.kr(buf), rapido, referencia, nuevo, contador, mono;
             var fase=Phasor.ar(t_buscar,BufRateScale.kr(buf),0,fin,inicio.clip(0,0.99999)*fin);
             fuente=HPF.ar(LeakDC.ar(BufRd.ar(2,buf,fase,loop:1)),48) * ganancia;
             posicion=A2K.kr(fase) / fin.max(1);
-            directo=fuente*comun;
+            directo=fuente;
             rapido=LagUD.kr(Amplitude.kr(fuente,0.001,0.18).reduce('max'),0.065,0.26);
             referencia=Lag.kr(rapido,1.6);
             // Un ascenso rápido por encima del fondo abre una sola ruta.
@@ -76,27 +73,16 @@
                 (HPZ1.kr(Schmidt.kr(rapido,umbral.dbamp*0.45,umbral.dbamp)) > 0)
                 + ((rapido > umbral.dbamp) * (rapido > (referencia*2.1))),0.24
             );
-            // Asignar sólo al detectar un ataque. Si cambia el turno durante
-            // una nota sostenida no se dispara una nota nueva en otra fila.
-            nuevo=(HPZ1.kr(nuevo)>0)*(abiertas.sum>0);
             contador=PulseCount.kr(nuevo);
-            turno=((contador-1)%abiertas.sum.max(1))+1;
-            indice=Latch.kr(Mix(abiertas.integrate.collect { |acum,i|
-                ((acum-turno).abs<0.5)*abiertas[i]*i
-            }),nuevo);
-            // Una nota que cedió su lugar no vuelve al abrirse la misma fila.
-            vigente=SetResetFF.kr(nuevo,1-Select.kr(indice,abiertas));
+            indice=(contador-1) % cantidad;
             mono=Mix(fuente)*0.5;
             rutas=cantidad.collect { |i|
-                mono * K2A.ar(((indice-i).abs < 0.5) * vigente)
+                mono * K2A.ar(((indice-i).abs < 0.5) * (contador>0))
             };
-            indice=Select.kr(vigente,[-1,indice]);
+            indice=Select.kr(contador>0,[-1,indice]);
         } {
             fuente=HPF.ar(LeakDC.ar(SoundIn.ar((0..(canales-1))).asArray),48) * ganancia;
-            // Capturar el frente completo de un pulso corto. Suavizar sólo
-            // la escucha directa y la salida de las voces, después del análisis.
-            rutas=fuente*abiertas;
-            fuente=fuente*puertas.keep(canales);
+            rutas=fuente;
             directo=if(canales==1) { fuente[0] ! 2 } {
                 if(canales==2) { fuente } { Splay.ar(fuente,0.85) }
             };
@@ -111,7 +97,6 @@
     instrumento = SynthDef(\alientoEspectral, { |i=0, tono=0, cents=0, timbre=0, panorama=0,
         volumen=80, habilitada=1, ciclo=13, cola=12|
         var x, env, memoria, energia, aire, razon, nivel, actividad;
-        var turno=In.kr(3+i,1);
         var perfil=timbre.round.clip(0,timbres.size-1);
         // Select opera sobre los parámetros, sin ejecutar doce bancos en paralelo.
         var valor={ |col| Lag.kr(Select.kr(perfil,timbres.collect { |fila| fila[col] }),0.095) };
@@ -128,9 +113,6 @@
         curva=1+(brillo * [-1,-0.8,-0.45,-0.30,-0.15,0,0.12,0.3,0.5,0.75,1]);
         cuerpo=(energia*curva)/(1+(memoria*0.8));
         caida=Lag.kr(cola.clip(1,36),0.8)*caida;
-        // Vaciar la memoria de una voz que cede su lugar antes de reabrirla.
-        cuerpo=cuerpo*(turno>0);
-        caida=Select.kr(turno>0,[0.035,caida]);
         energia=LagUD.kr(cuerpo,ataque,caida * Array.series(11,1.3,-0.05));
         // Los parciales altos desaparecen antes que el cuerpo de la resonancia.
         borde=LagUD.kr(cuerpo,ataque*0.55,caida*0.25);
@@ -233,7 +215,6 @@
             // Compensar la suma de parciales dentro de cada voz antes del paneo.
             campo=campo*LagUD.kr((Amplitude.kr(campo,0.012,0.68)/0.31).max(1).sqrt.reciprocal,0.22,0.012);
             campo=campo*EnvGen.kr(Env.asr(0.055,1,0.055,0),puerta,doneAction:2);
-            campo=campo*In.kr(3+i,1);
             if(duo) { Out.ar(42,campo) } {
                 Out.ar(42,Pan2.ar(campo,Lag.kr(pan.clip(-100,100)/100,0.12)))
             };
@@ -288,9 +269,6 @@
         maximo=Lag.kr(limite.clip(-24,-6).dbamp,0.12);
         out=Limiter.ar(out/maximo,1,0.012)*maximo;
         out=out*EnvGen.kr(Env.asr(0.35,1,0.16),puerta,doneAction:2);
-        // Cierre común después del delay, la sala y el limitador. El último
-        // paso sonoro incluye la bajada para que la pausa quede en cero.
-        out=out*In.kr(3,8).reduce('max');
         Out.ar(0,out);
         lecturas=In.kr(32,96).clump(12);
         bandas=lecturas.collect { |r| r.keep(11) }.sum;

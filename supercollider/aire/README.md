@@ -34,9 +34,9 @@ El perfil define cuántas voces se usan en Archivo, cuántas entradas se ofrecen
 
 ![Medidores de actividad por voz](../../docs/capturas/voces.png)
 
-En **Line In** la correspondencia es fija. La entrada 1 alimenta la voz 1 y así sucesivamente hasta la 2 o la 8 según el perfil. El selector habilita desde la primera entrada hasta el número indicado. Sin secuencia, el octeto admite ocho voces a la vez. Al iniciar el patrón, el generador abre hasta cuatro rutas de audio en el octeto y dos en el dúo.
+En **Line In** la correspondencia es fija. La entrada 1 alimenta la voz 1 y así sucesivamente hasta la 2 o la 8 según el perfil. El selector habilita desde la primera entrada hasta el número indicado. El octeto admite ocho voces simultáneas y cada dúo dos. El patrón controla exclusivamente los motores.
 
-En **Archivo**, la escucha directa conserva el estéreo en el octeto y promedia ambos canales en el dúo. Para la síntesis, una mezcla mono se distribuye por ataques. El detector compara la envolvente rápida con el nivel reciente y con el umbral ajustable en dB. Con el patrón detenido, cada ataque detectado avanza una posición entre todas las voces del perfil. Con el patrón en marcha, el detector reparte los ataques entre las voces abiertas. El cambio de paso por sí solo no genera un ataque. La voz anterior conserva su decaimiento. Si una voz todavía está sonando al recibir otro ataque, la excitación se suma a su estado actual.
+En **Archivo**, la escucha directa conserva el estéreo en el octeto y promedia ambos canales en el dúo. Para la síntesis, una mezcla mono se distribuye por ataques. El detector compara la envolvente rápida con el nivel reciente y con el umbral ajustable en dB. Cada ataque detectado avanza una posición entre las voces del perfil, incluso cuando los motores están en pausa. El cambio de paso por sí solo no genera un ataque. La voz anterior conserva su decaimiento. Si una voz todavía está sonando al recibir otro ataque, la excitación se suma a su estado actual.
 
 El detector comienza en −38 dB y tiene un intervalo mínimo de 240 ms entre activaciones. Subir el umbral para omitir ruidos suaves. Bajarlo para captar ataques débiles. Una mezcla estéreo no permite identificar de forma inequívoca dos cristales que atacan al mismo tiempo. Para conservar esa separación se requieren entradas independientes.
 
@@ -60,7 +60,7 @@ Los valores iniciales son una propuesta de escucha y se pueden modificar durante
 
 El [banco de filtros](espectro.scd) toma como referencia las zonas de 220, 1190, 1980, 2300, 2550, 2750, 3050, 3330, 3900, 4650 y 5300 Hz de una medición de vidrio soplado. Son aproximaciones de una pieza. El pico de 220 Hz se trata como una banda más. La afinación de otras piezas requiere medición.
 
-El nodo `alientoEspectral` analiza cada entrada. Los buses de control 3 a 10 contienen las ocho puertas de voz. Los buses de control 32 a 127 transportan la actividad de las bandas y los niveles por voz. Los buses 128 a 255 transportan afinación, ataque, intensidad, panorama, nivel y las envolventes de caída rápida. Cada fila ejecuta un solo generador, salvo durante el cruce al elegir otro timbre. Las envolventes continúan durante la transición.
+El nodo `alientoEspectral` analiza cada entrada. Los buses de control 32 a 127 transportan la actividad de las bandas y los niveles por voz. Los buses 128 a 255 transportan afinación, ataque, intensidad, panorama, nivel y las envolventes de caída rápida. Cada fila ejecuta un solo generador, salvo durante el cruce al elegir otro timbre. Las envolventes continúan durante la transición.
 
 Cada sintetizador mide once bandas y conserva sus propias envolventes. La energía reciente atenúa los modos dominantes. Los ciclos de amplitud tienen fases distintas entre voces. La mezcla de sala suma las voces distribuidas en el espacio, aplica reverberación mono o estéreo y limita el nivel de salida. El gráfico superior muestra la actividad de las once bandas sumada entre las voces. Los medidores indican entrada máxima y la salida M o las salidas L y R.
 
@@ -89,7 +89,7 @@ En `Aliento.scd`, la sección 04 escribe los nueve ajustes en un archivo con suf
 
 ![Secuencia de motores en simulación local](../../docs/capturas/motores.png)
 
-**Iniciar patrón** ejecuta el [generador euclidiano](euclides.scd) con o sin OSC. Cada ciclo tiene 16 pasos de 60 / BPM segundos. Para escuchar la secuencia sin motores, seleccionar **Archivo**, abrir una grabación con ataques separados, iniciar el audio y después el patrón.
+**Iniciar patrón** ejecuta el [generador euclidiano](euclides.scd) con o sin OSC. Cada ciclo tiene 16 pasos de 60 / BPM segundos. Para comprobar la independencia de los dos procesos, reproducir un archivo con ataques separados e iniciar el patrón con OSC desactivado. La grilla muestra la secuencia simulada. La reproducción y la detección de ataques continúan también en las columnas grises.
 
 | Control | Función |
 |---|---|
@@ -97,19 +97,19 @@ En `Aliento.scd`, la sección 04 escribe los nueve ajustes en un archivo con suf
 | Fijo | Repite la variación actual, incluidas las pausas. |
 | Nuevo patrón | Avanza una variación. Con el transporte detenido actualiza la vista de inmediato. En marcha queda en espera hasta el siguiente ciclo. |
 | Pulsos y Giro | Solicita de 0 a 16 ataques y desplaza su distribución. La densidad, las plazas disponibles y la duración pueden reducir el número efectivo. Cero pulsos deja la fila fuera. |
-| Número de fila | Corta el motor y cierra su voz durante el patrón. Al activar una fila que estaba excluida del plan, se incorpora al siguiente ciclo. |
+| Número de fila | Detiene el motor de esa fila. El micrófono y la voz permanecen activos. Al activar una fila que estaba excluida del plan, se incorpora al siguiente ciclo. |
 | Pulso y Barrido | El punto naranja mantiene la velocidad inicial. La barra roja interpola desde Inicio hasta Fin, entre 30 y 280 medios pasos/s. Una línea fina marca un movimiento que continúa. |
 | Dur. ms | Solicita entre 40 y 16 000 ms. Se omiten los ataques que coincidan con un movimiento en curso de la misma fila. |
 
 ### Distribución y silencios
 
 1. El ciclo reserva al final una pausa de 2, 3, 4 o 3 pasos, en ese orden. Las columnas grises quedan vacías. Los pulsos se distribuyen sobre los pasos restantes.
-2. En el octeto, el máximo por frase sigue la serie 4, 3, 2, 3, 4, 4, 3, 2. Cada dúo conserva dos plazas. El número inferior indica las rutas asignadas, incluidas las colas. El medidor de cada voz muestra su nivel real.
-3. Los movimientos pendientes conservan su plaza. Ante una coincidencia se atienden primero las filas con menos ataques en el ciclo. Se rota la prioridad en los empates. Las voces recientes conservan su cola si queda espacio.
+2. En el octeto, el máximo por frase sigue la serie 4, 3, 2, 3, 4, 4, 3, 2. Cada dúo conserva dos plazas. El contador indica los movimientos previstos al inicio del paso. El nivel de audio se consulta en **Voces espectrales**.
+3. Los movimientos pendientes conservan su plaza. Ante una coincidencia se atienden primero las filas con menos ataques en el ciclo. Se rota la prioridad en los empates.
 4. Se reserva un margen de 100 ms al liberar cada motor. El generador acorta la duración que invadiría la pausa y envía un corte a cada ESP32 en cada paso de silencio. Los cambios de tempo, gesto y parámetros se aplican al iniciar el ciclo siguiente.
-5. La salida de las voces que ceden su plaza baja antes del nuevo paso. En la pausa se cierra también la mezcla después del limitador, incluidos directo, delay y reverberación. La grabación y el reloj continúan. La resonancia acústica del vidrio puede persistir en el espacio.
+5. La pausa detiene la excitación mecánica. El análisis sigue recibiendo señal y cada voz conserva su tiempo de cola. El sonido directo, el delay y la reverberación permanecen activos. Tanto en Archivo como en Line In se pueden detectar nuevos ataques durante la pausa.
 
-El límite se aplica por Raspberry Pi. Los tres equipos tienen relojes independientes. Para mover los motores, asignar un [ESP32](../../esp32/README.md) por fila en **Red ESP32**, pulsar **Activar OSC** y revisar las confirmaciones. **Parar patrón** apaga OSC y restablece la escucha libre.
+El límite se aplica al número de motores por Raspberry Pi. Los tres equipos tienen relojes independientes. Para mover los motores, asignar un [ESP32](../../esp32/README.md) por fila en **Red ESP32**, pulsar **Activar OSC** y revisar las confirmaciones. **Parar patrón** apaga OSC y mantiene la escucha sin cambios.
 
 ## Red ESP32
 

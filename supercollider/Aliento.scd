@@ -25,7 +25,7 @@ var tabAmb, zonaAmb, estadoAmb, archivoAmb, controlesAmb, guardarAmb, cargarAmb;
 var parametros = (ciclo: 13, cola: 12, mezcla: 0.88, nivel: 0.25, sensibilidad: 1.0, umbral: -38);
 var paso = -1, hilos, compas, filas, armar, enviar;
 var plan, vuelta=0, automatico=true, nuevo=false, generar, variacion, infoPatron;
-var dibujar, calcular, editar, turnos, aplicarTurnos, mascara=1 ! 8;
+var dibujar, calcular, editar;
 var secuencia = 0, cmd, tempo, fijar;
 var red=leer.("red.scd").value, tabRed, zonaRed, campos, iniciales, textoRed, actualizarRed, editarRed;
 var validarRed, estadoFila, resumen, cortes=Array.newClear(8), errorLectura=false;
@@ -200,9 +200,6 @@ filas = Array.fill(8, { |i|
     cortes[i]=boton.(29,y,64,23,[titulo,titulo],texto,{ |b|
         fila[\activo] = b.value==1;
         if(b.value==0) { enviar.(i,'/aliento/corte', i+1) };
-        if(b.value==0 and: { hilos.notNil }) {
-            var m=mascara.copy; m[i]=0; aplicarTurnos.(m)
-        };
         editar.value
     }).value_(1);
     caja.(101,y,56,0,16,fila[\pulsos],{ |v| fila[\pulsos]=v; editar.value });
@@ -222,15 +219,16 @@ filas = Array.fill(8, { |i|
 calcular={ plan=euclides.(filas.keep(cristales),tempo,vuelta) };
 dibujar={
     var actual=plan[\pasos][paso.max(0)], estado;
-    estado=if(paso<0) { "Máx. " ++ plan[\cupo] ++ " voces" } {
-        if(actual[\pausa]) { "Silencio" } { "Voces " ++ mascara.sum.asInteger ++ " / " ++ plan[\cupo] }
+    var motores=actual[\motores].count { |i| filas[i][\activo] };
+    estado=if(paso<0) { "Máx. " ++ plan[\cupo] ++ " motores" } {
+        if(actual[\pausa]) { "Pausa de motores" } { "Motores " ++ motores ++ " / " ++ plan[\cupo] }
     };
     infoPatron.string="Patrón " ++ (vuelta+1) ++ "     /     " ++ estado ++ "     /     Pausa " ++ plan[\pausa] ++ " pasos";
     infoPatron.stringColor=if(paso>=0 and: { actual[\pausa] }) { rojo } { gris };
     grilla.refresh
 };
 editar={
-    if(hilos.isNil) { calcular.value; dibujar.value } { grilla.refresh }
+    if(hilos.isNil) { calcular.value }; dibujar.value
 };
 grilla = UserView(padre,Rect(569,28,384,232)).drawFunc_({
     filas.keep(cristales).do { |f,j|
@@ -656,30 +654,19 @@ armar = { |activar|
         }
     }
 };
-// 06b · El reloj comparte la partitura de la pantalla. Antes de abrir una
-// plaza nueva se extingue la anterior. Al entrar en pausa se cortan todas
-// las placas, incluso si se perdió un mensaje previo por Wi-Fi.
-turnos={ |celda|
-    8.collect { |i| (celda[\voces].includes(i) and: { filas[i][\activo] }).asInteger }
-};
-aplicarTurnos={ |valores|
-    mascara=valores;
-    lector !? { lector.setn(\turnos,mascara) }
-};
+// 06b · Este reloj sólo envía órdenes OSC a los motores. El servidor de
+// audio mantiene la escucha y las colas incluso si se paran todos los ESP32.
 compas = {
     paso = -1;
-    aplicarTurnos.(0 ! 8);
     hilos = Routine({
-        0.14.wait;
         loop {
-            var celda, siguiente, intervalo;
+            var celda, intervalo;
             paso = (paso+1)%16;
             if(paso==0) {
                 if(nuevo) { vuelta=vuelta+1; nuevo=false };
                 calcular.value
             };
             celda=plan[\pasos][paso]; intervalo=plan[\intervalo];
-            aplicarTurnos.(turnos.(celda));
             if(red[\activa].value) {
                 secuencia = (secuencia+1) % 2000000000;
                 plan[\filas].do { |f,i|
@@ -697,21 +684,16 @@ compas = {
                 if(nuevo.not) { generar.states=[["Nuevo patrón",texto,panel]] };
                 dibujar.value
             } }.defer;
-            // Reservar tiempo para la rampa de salida antes del siguiente paso.
-            (intervalo-0.14).wait;
-            siguiente=turnos.(plan[\pasos].wrapAt(paso+1));
-            aplicarTurnos.(mascara*siguiente);
-            0.14.wait;
+            intervalo.wait;
             if(paso==15 and: { automatico }) { nuevo=true }
         }
     }).play(SystemClock)
 };
-stopRitmo = { |conservar=true|
+stopRitmo = {
     hilos !? { hilos.stop; hilos=nil };
     paso = -1; nuevo=false;
     stopRed.value;
     if(vivo) {
-        if(conservar) { aplicarTurnos.(1 ! 8) } { mascara=1 ! 8 };
         generar.states=[["Nuevo patrón",texto,panel]];
         botonRitmo.value=0; editar.value
     }
@@ -798,8 +780,6 @@ preparar = { |srv,token,canales|
                 });
                 id=primero+9;
                 voz=Synth.basicNew(\alientoSala,srv,id);
-                // Aplicar el turno vigente incluso si el servidor arrancó a media frase.
-                mensajes=mensajes.add([\n_setn,primero,\turnos,8] ++ mascara);
                 srv.sendBundle(nil,*mensajes);
                 listener=OSCFunc({ |m|
                     if(m[1]==id) {
@@ -843,7 +823,7 @@ reproducir = {
         },AppClock)
     } { audio.value=activo.asInteger }
 };
-parar = { stopRitmo.(false); detenerAudio.value };
+parar = { stopRitmo.value; detenerAudio.value };
 cmd = { { if(vivo) { parar.value } }.defer };
 CmdPeriod.add(cmd);
 cerrar = {
@@ -857,7 +837,7 @@ w.onClose_(cerrar);
 ui.putAll((cerrar:cerrar, abrir:abrir, audio:audio, fuente:fuente, canales:entradas,
     ambiente:controlesAmb, guardarAmbiente:guardarAmb,
     par:menuPar, guardarVoces:guardarVoces, perfiles:opcionesPerfil, aplicar:aplicarPerfil, sistema:{ [cristales,salidas] }, servidor:{ servidor },
-    patron:{ plan }, modo:variacion, nuevo:generar, bpm:bpm, paso:{ paso }, turnos:{ mascara },
+    patron:{ plan }, modo:variacion, nuevo:generar, bpm:bpm, paso:{ paso },
     ritmo:botonRitmo, osc:botonRed, esp:campos, guardarRed:guardarRed, cortes:cortes, estado:estado,
     red:redInfo, parametros:parametros, filas:filas, detener:parar, posicion:fijar,
     voces:config, ajustar:ajustar, vista:cambiar, controles:controles, modular:modular,

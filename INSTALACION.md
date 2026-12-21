@@ -4,7 +4,7 @@
 
 ## Funcionamiento
 
-La versión 0.3.0 se ejecuta en el escritorio de Raspberry Pi OS. El ZIP contiene el programa, los módulos de síntesis, el firmware de las placas y la documentación. Requiere instalar las dependencias del sistema y configurar la interfaz de audio. El arranque es manual. Cada conjunto funciona por separado.
+La versión 0.3.1 se ejecuta en el escritorio de Raspberry Pi OS. El ZIP contiene el programa, los módulos de síntesis, el firmware de las placas y la documentación. Requiere instalar las dependencias del sistema y configurar la interfaz de audio. El arranque es manual. Cada conjunto funciona por separado.
 
 ![Control de un motor](mapas/control.svg)
 
@@ -36,8 +36,8 @@ sudo apt install supercollider-language supercollider-server jackd2 qjackctl ffm
 En la carpeta que contiene `Aliento-Raspberry-Pi.zip`, ejecutar los siguientes comandos. El directorio de destino debe estar libre para evitar mezclar versiones.
 
 ```sh
-unzip Aliento-Raspberry-Pi.zip -d "$HOME/Aliento-0.3.0"
-cd "$HOME/Aliento-0.3.0/Aliento"
+unzip Aliento-Raspberry-Pi.zip -d "$HOME/Aliento-0.3.1"
+cd "$HOME/Aliento-0.3.1/Aliento"
 ```
 
 La carpeta `supercollider/aire` contiene los módulos de audio y de control. La carpeta `esp32` contiene archivos para las placas. La Raspberry Pi ejecuta [Aliento.sh](Aliento.sh), que inicia [escucha.scd](supercollider/escucha.scd) y abre [Aliento.scd](supercollider/Aliento.scd).
@@ -62,7 +62,7 @@ Para escuchar un archivo propio, pulsar **Parar audio**, elegir **Archivo**, abr
 
 1. Preparar cada placa con MicroPython y el [cableado del controlador](esp32/README.md). Copiar [motores.py](esp32/motores.py) y [main.py](esp32/main.py) a la raíz del ESP32. Copiar [red.ejemplo.py](esp32/red.ejemplo.py) como `red.py` en la placa y completar la red, el puerto y `CANAL_DIRECTO`. Conservar las credenciales únicamente en la instalación.
 2. Reiniciar la placa y leer en su consola el canal, la IP y el puerto. En **Red ESP32**, introducir esos datos en la fila del motor. El puerto inicial es 9000. Guardar la tabla en cada equipo.
-3. Con OSC desactivado, abrir **Motores** e iniciar el patrón. En **Evolución**, comprobar el cambio de variación cada 16 pasos y la pausa común de 2 a 4 pasos. **Fijo** repite la variación. **Nuevo patrón** selecciona la siguiente. Verificar el [límite de voces y el silencio de salida](supercollider/aire/README.md#distribución-y-silencios) con una grabación. **Parar patrón** detiene la secuencia y desactiva OSC.
+3. Con OSC desactivado, abrir **Motores** e iniciar el patrón. En **Evolución**, comprobar el cambio de variación cada 16 pasos y la pausa común de 2 a 4 pasos. **Fijo** repite la variación. **Nuevo patrón** selecciona la siguiente. Reproducir una grabación y comprobar que las voces se mantienen durante la [pausa de motores](supercollider/aire/README.md#distribución-y-silencios). **Parar patrón** detiene la secuencia y desactiva OSC.
 4. Mantener detenido el patrón. Habilitar la placa según el esquema de GPIO 32. Pulsar **Activar OSC** y revisar la confirmación de cada fila. **Conectado** identifica una placa que responde. La posición del eje se comprueba físicamente.
 5. Comenzar con una sola fila habilitada y un pulso corto. En **Motores**, el botón numerado habilita o silencia la fila. Comprobar el sentido, el contacto, el paro y la correspondencia con el cristal antes de habilitar los demás motores.
 
@@ -70,10 +70,10 @@ Para escuchar un archivo propio, pulsar **Parar audio**, elegir **Archivo**, abr
 
 | Momento | Procedimiento |
 |---|---|
-| Encendido | Conectar la interfaz, comprobar la red y las placas, abrir JACK y ejecutar `sh "$HOME/Aliento-0.3.0/Aliento/Aliento.sh"`. |
+| Encendido | Conectar la interfaz, comprobar la red y las placas, abrir JACK y ejecutar `sh "$HOME/Aliento-0.3.1/Aliento/Aliento.sh"`. |
 | Escucha | Confirmar el perfil y la fuente, iniciar el audio y revisar los niveles de entrada y salida. |
 | Movimiento | Revisar el tempo y las filas activas. Con el patrón detenido, activar OSC y verificar las placas. Pulsar **Iniciar patrón**. |
-| Pausa | **Parar patrón** corta el movimiento y devuelve la escucha libre. Para silenciar también el audio, pulsar **Detener todo**. Para reanudar, volver a activar OSC antes de iniciar el patrón. |
+| Pausa | **Parar patrón** corta el movimiento y mantiene la escucha sin cambios. Para silenciar también el audio, pulsar **Detener todo**. Para reanudar, volver a activar OSC antes de iniciar el patrón. |
 | Cierre | Pulsar **Detener todo**, comprobar el paro físico, desconectar la alimentación de motores y cerrar la ventana. Apagar el equipo desde el sistema operativo. |
 
 El perfil, la red, las voces y el ambiente se guardan mediante sus botones respectivos en el directorio de datos de SuperCollider del usuario. La configuración de red es local a la Raspberry Pi. Los ajustes de voces y ambiente están separados por perfil. El patrón, el tempo, el archivo, la fuente y los controles superiores se restablecen al abrir la aplicación. Registrar los valores necesarios para cada montaje.
