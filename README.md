@@ -2,7 +2,7 @@
 
 Instrumento electroacústico para cristales de Tania Candiani.
 
-[Versiones publicadas](https://github.com/Lessnullvoid/aliento/releases) · [Instalación y arranque](INSTALACION.md) · [SuperCollider](supercollider/Aliento.scd) · [ESP32](esp32/README.md)
+[**Descargar 0.3.1 para Raspberry Pi**](https://github.com/Lessnullvoid/aliento/releases/download/v0.3.1/Aliento-Raspberry-Pi.zip) · [Instalación y arranque](INSTALACION.md) · [SuperCollider](supercollider/Aliento.scd) · [ESP32](esp32/README.md)
 
 Cada conjunto funciona con una Raspberry Pi. SuperCollider organiza el movimiento de los motores y procesa el audio de los cristales. El patrón determina cuándo se mueve cada motor. La vibración que recoge el micrófono de contacto determina cómo suena la voz.
 
