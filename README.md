@@ -2,69 +2,109 @@
 
 Instrumento electroacústico para cristales de Tania Candiani.
 
-[**Descargar para macOS**](https://github.com/Lessnullvoid/aliento/releases/download/v0.1.0/Aliento-macOS.zip) · [Código de SuperCollider](supercollider/Aliento.scd) · [Manual técnico](supercollider/aire/README.md)
+[**Descargar para Raspberry Pi**](https://github.com/Lessnullvoid/aliento/releases/download/v0.2.0/Aliento-Raspberry-Pi.zip) · [Instalación y arranque](INSTALACION.md) · [SuperCollider](supercollider/Aliento.scd) · [ESP32](esp32/README.md)
 
-El motor excita el cristal. Un micrófono de contacto recoge la vibración y la envía a la interfaz de audio a través de un previo de alta impedancia. SuperCollider analiza la señal, prolonga sus resonancias por síntesis aditiva y mezcla hasta ocho voces en estéreo.
+Cada conjunto funciona con una Raspberry Pi. SuperCollider organiza el movimiento de los motores y procesa el audio de los cristales. El patrón determina cuándo se mueve cada motor. La vibración que recoge el micrófono de contacto determina cómo suena la voz.
 
-![Voces espectrales durante la reproducción de la muestra de prueba](docs/capturas/voces.png)
+| Conjunto | Entradas de línea | Motores y ESP32 | Salida a bocinas amplificadas |
+|---|---|---|---|
+| Octeto | 1 a 8 | 8 | Estéreo, 1 izquierda y 2 derecha |
+| Dúo 1 | 1 y 2 | 2 | Mono, salida 1 |
+| Dúo 2 | 1 y 2 | 2 | Mono, salida 1 |
 
-## Puesta en marcha
+## Recorrido de la señal
 
-Instalar [SuperCollider](https://supercollider.github.io/downloads/). La versión de prueba utiliza SuperCollider 3.14.1 en Apple Silicon. El lanzador incluye la arquitectura Intel, pendiente de prueba en ese equipo. El audio y el envío OSC arrancan detenidos.
+![Control de un motor desde la Raspberry Pi por OSC y confirmación de la placa](mapas/control.svg)
 
-| Entorno | Procedimiento |
+Cada fila del [secuenciador](supercollider/aire/euclides.scd) distribuye pulsos o barridos en 16 pasos. El [emisor OSC](supercollider/aire/red.scd) dirige cada evento al ESP32 de esa fila. El [receptor](esp32/main.py) controla un motor mediante el ULN2003. La respuesta OSC confirma que la placa está en línea. El giro se verifica en el motor.
+
+![Captura por contacto o archivo, procesamiento en SuperCollider y salida a bocinas](mapas/audio.svg)
+
+En **Line In**, el canal 1 alimenta la voz 1 y así sucesivamente. Las voces se suman cuando coinciden las excitaciones. En **Archivo**, cada ataque detectado en un MP3 o WAV local pasa a la siguiente voz. Las colas se superponen. La mezcla de salida se dirige a las bocinas.
+
+## Arranque
+
+1. Seguir la [guía de instalación de Raspberry Pi](INSTALACION.md). Desde la carpeta descomprimida, ejecutar `sh Aliento.sh` en la sesión gráfica. El programa abre con audio, patrón y OSC detenidos.
+2. En **Sistema**, seleccionar **Octeto** o **Dúo**. Para dos cristales, elegir **Dúo 1** o **Dúo 2**. Pulsar **Aplicar y guardar**.
+3. En **Line In**, seleccionar la interfaz y pulsar **Iniciar audio**. Verificar cada micrófono por separado. Para escuchar una grabación, detener el audio y seleccionar **Archivo**.
+4. En **Red ESP32**, introducir las direcciones de las placas del conjunto y pulsar **Guardar red**. Con el patrón detenido, activar OSC y comprobar las confirmaciones. En **Motores**, habilitar las filas necesarias y pulsar **Iniciar patrón**.
+5. **Parar patrón** conserva la escucha. **Detener todo** detiene el patrón, desactiva OSC y cierra el servidor de audio.
+
+![Perfil de dos cristales y salida mono](docs/capturas/sistema.png)
+
+## Código en uso
+
+| Función | Archivo |
 |---|---|
-| macOS 12 o posterior | Descomprimir el paquete y abrir **Aliento.app** con doble clic. SuperCollider.app debe estar en Aplicaciones. La aplicación tiene firma local sin notarización de Apple. Si macOS bloquea la apertura, usar el editor de SuperCollider. |
-| SuperCollider IDE | En la carpeta del paquete o del repositorio, abrir [supercollider/Aliento.scd](supercollider/Aliento.scd), seleccionar el bloque completo y evaluarlo con **Mayús + Enter**. Conservar la carpeta `aire` junto al archivo. |
-| Terminal | Desde la raíz, ejecutar `sclang -D supercollider/escucha.scd`. En macOS también se puede abrir [Aliento.command](Aliento.command). |
+| Arranque en Raspberry Pi | [Aliento.sh](Aliento.sh) → [escucha.scd](supercollider/escucha.scd) |
+| Interfaz, perfiles y transporte | [Aliento.scd](supercollider/Aliento.scd) |
+| Análisis, doce timbres y mezcla | [espectro.scd](supercollider/aire/espectro.scd) |
+| Lectura de MP3 y WAV | [archivo.scd](supercollider/aire/archivo.scd) |
+| Distribución de eventos y comunicación | [euclides.scd](supercollider/aire/euclides.scd) · [red.scd](supercollider/aire/red.scd) |
+| Configuración de cada placa | [red.ejemplo.py](esp32/red.ejemplo.py) → `red.py` en el ESP32 |
+| Control de fases y duración | [main.py](esp32/main.py) · [motores.py](esp32/motores.py) |
 
-### Primera escucha con el archivo de prueba
+Para ejecutar desde el editor de SuperCollider, abrir [Aliento.scd](supercollider/Aliento.scd) y evaluar el bloque completo. Conservar la carpeta `aire` en su ubicación. El [manual técnico](supercollider/aire/README.md) describe la ruta de señal, los parámetros y el almacenamiento de los perfiles.
 
-1. Seleccionar **Archivo** y pulsar **Abrir MP3 o WAV**.
-2. Cargar [octeto.mp3](supercollider/octeto.mp3), una muestra sintética incluida en el paquete. Seleccionar la salida estéreo.
-3. Pulsar **Iniciar audio**. Cada ataque detectado pasa a la siguiente voz. Después de la octava, la secuencia vuelve a la primera. Las colas se superponen.
-4. Ajustar **Síntesis** al 0 % para escuchar el archivo original y al 100 % para aislar la síntesis. **Cola** modifica el decaimiento y **Respiración** regula el ciclo de amplitud.
+En macOS, abrir [Aliento.command](Aliento.command) con SuperCollider instalado en Aplicaciones. La [compilación del lanzador](macos/README.md) permite generar la aplicación con el código de esta versión.
 
-La barra naranja bajo el gráfico permite cambiar la posición de escucha. En la tabla, el punto rojo marca la voz que recibe el ataque y las barras naranjas muestran las colas activas. La reproducción se repite en bucle.
+## Interfaz
 
-El umbral inicial es de −38 dB. Si el ruido de fondo activa voces, subir el umbral. Si se pierden ataques débiles, bajarlo. El detector trabaja sobre la mezcla del archivo y puede agrupar ataques simultáneos.
+![Entradas de línea del octeto](docs/capturas/line-in.png)
 
-## Entradas de línea y salida estéreo
+![Ocho voces con controles independientes](docs/capturas/voces.png)
 
-![Selección de ocho entradas consecutivas y salida estéreo](docs/capturas/line-in.png)
+![Dos voces sumadas en mono](docs/capturas/duo.png)
 
-Detener el audio antes de cambiar de fuente o dispositivo. En **Line In**, seleccionar la tarjeta y el número de entradas consecutivas a partir de la primera. La entrada 1 controla la voz 1 y así sucesivamente hasta la 8. Si se activan cuatro cristales al mismo tiempo, se suman cuatro sintetizadores. La salida física se mantiene en dos canales.
+## Ambiente
 
-Cada voz tiene once bandas de análisis, envolventes independientes y controles de timbre, transposición, ajuste fino, panorama y nivel. La afinación modifica los osciladores y conserva las frecuencias de análisis. El [manual técnico](supercollider/aire/README.md) detalla las bandas y los parámetros.
+![Controles de frecuencia, espacio y dinámica](docs/capturas/ambiente.png)
 
-## Control de motores
+El ajuste inicial usa una referencia común de 220 Hz. Las once bandas de análisis conservan las frecuencias del cristal. La síntesis asigna sus envolventes a una escala pentatónica mayor y conserva una parte de los modos originales. El ataque se suaviza y los parciales superiores se apagan antes que el cuerpo de cada voz.
 
-![Secuencia euclidiana de ocho motores en simulación local](docs/capturas/motores.png)
+| Sección | Control | Inicial | Función |
+|---|---|---:|---|
+| Frecuencia | Referencia | 220 Hz | Desplaza las alturas de la síntesis sin alterar el análisis de la entrada. |
+| Frecuencia | Corte inferior | 65 Hz | Atenúa la acumulación de graves. |
+| Frecuencia | Corte superior | 3600 Hz | Reduce el brillo de los ataques. |
+| Espacio | Delay | 11 % | Nivel de dos ecos filtrados sobre la síntesis. A 0 % se anulan. |
+| Espacio | Tiempo | 420 ms | Tiempo del primer eco. El segundo llega a 735 ms con este ajuste. |
+| Espacio | Reverberación | 24 % | Mezcla de sala sobre las voces. |
+| Dinámica | Umbral | −20 dBFS | Nivel de inicio del compresor 3:1. Es independiente del detector de ataques de Archivo. |
+| Dinámica | Recuperación | 1100 ms | Tiempo de recuperación del detector tras un pico. |
+| Dinámica | Limitador | −12 dBFS | Techo de pico de muestra para la salida final. |
 
-En **Motores / 8**, cada fila distribuye los eventos sobre 16 pasos. **Pulsos** fija la cantidad y **Giro** desplaza el patrón. Un punto naranja representa un pulso de velocidad fija. Una barra roja indica un barrido entre las velocidades de inicio y fin. Cada evento tiene una duración en milisegundos.
+**Guardar ambiente** conserva los nueve controles por conjunto. **Restablecer** permite escuchar los valores iniciales antes de guardarlos. Los archivos de voces existentes conservan la afinación anterior. Para escuchar la nueva afinación en ese caso, pulsar **Restablecer voces** en **Voces espectrales**. **Guardar voces** reemplaza los ajustes de voz de ese conjunto.
 
-**Iniciar patrón** permite revisar la secuencia en simulación. Para activar los motores se requiere el [receptor ESP32](esp32/README.md), una dirección IP válida y confirmación por OSC. El patrón controla el movimiento. La síntesis responde al audio captado. **Parar patrón** conserva la escucha y **Detener todo** apaga ambos procesos.
+Para revisar un pasaje intenso, comenzar con **Síntesis** al 88 %. Si el sonido resulta estridente, bajar **Corte superior** hacia 2800 Hz. Si las repeticiones se acumulan, reducir **Delay** a 6 %. Para reducir los cambios de nivel, bajar el **Umbral** de dinámica a −23 dBFS. Ajustar un control por vez y comparar el mismo pasaje.
 
-## Comprobación de señal
+## Timbres por cristal
 
-| Síntoma | Comprobación |
-|---|---|
-| El medidor IN no registra señal | Revisar la fuente, el dispositivo, la ganancia del previo y el canal de entrada. En macOS, comprobar el permiso de entrada de audio. |
-| Hay señal en IN y no se escucha la síntesis | Revisar el umbral en modo Archivo. Comprobar el nivel y el botón numerado de cada voz. Subir Síntesis y revisar L y R antes de aumentar el volumen de las bocinas. |
-| El ESP32 no confirma | Revisar la red local, la IP, el puerto y la habilitación de GPIO 32. La respuesta OSC confirma la comunicación. El giro se verifica en banco. |
+Todas las voces analizan las mismas once bandas del micrófono. Cada timbre convierte la energía de las bandas en sonido con un proceso diferente. La asignación inicial cubre los doce cristales de la instalación.
 
-## Código y verificación
+| Conjunto y entrada | Timbre | Proceso | Rasgo de escucha |
+|---|---|---|---|
+| Octeto 1 | Cuerpo | Suma de senoidales y suboctava | Centro grave, ataque redondo |
+| Octeto 2 | Campana | Resonadores excitados por el ataque y parciales cercanos a la serie armónica | Golpe metálico con decaimientos separados |
+| Octeto 3 | Bordón | Triángulos subarmónicos y filtro controlado por la señal | Grave sostenido que entra lentamente |
+| Octeto 4 | Soplo | Ruido rosa filtrado por bandas y formantes | Aire con altura difusa |
+| Octeto 5 | Gota | Modulación de fase senoidal con índice decreciente | Ataque agudo y breve caída de tono |
+| Octeto 6 | Batido | Osciladores separados un 0.13 % | Pulsación por interferencia |
+| Octeto 7 | Coro | Acorde y retardos modulados | Varias alturas que crecen y se desplazan |
+| Octeto 8 | Prisma | Desplazamiento de frecuencia y acentos entre bandas | Brillo en movimiento |
+| Dúo 1, entrada 1 | Madera | Cuerdas pulsadas con realimentación filtrada | Golpe corto y hueco |
+| Dúo 1, entrada 2 | Arco | Saturación suave, vibrato y ruido de fricción | Entrada gradual y sonido sostenido |
+| Dúo 2, entrada 1 | Fuelle | Ondas de sierra con filtro resonante periódico | Apertura y cierre del espectro |
+| Dúo 2, entrada 2 | Celesta | Parciales agudos y dos líneas de eco | Destellos con repeticiones espaciadas |
 
-| Archivo | Función |
-|---|---|
-| [Aliento.scd](supercollider/Aliento.scd) | Ventana, controles, transporte y comunicación OSC |
-| [espectro.scd](supercollider/aire/espectro.scd) | Análisis de bandas, síntesis por voz y mezcla estéreo |
-| [archivo.scd](supercollider/aire/archivo.scd) | Conversión de MP3 y WAV con afconvert en macOS o FFmpeg en otros sistemas |
-| [euclides.scd](supercollider/aire/euclides.scd) | Distribución de pulsos y rotación |
-| [escucha.scd](supercollider/escucha.scd) | Inicio desde el lanzador o la terminal |
-| [macos](macos/README.md) | Código y compilación del lanzador |
-| [pruebas](pruebas/) | Comprobaciones de polifonía, ruteo, temporización y mensajes |
+Para comparar, ajustar **Síntesis** al 100 %, igualar la afinación y cambiar **Timbre** en una misma fila. El número de la fila silencia la voz. **Guardar voces** conserva timbre, semitonos, cents, panorama y nivel por conjunto. El silencio es temporal. **Restablecer voces** recupera los valores iniciales en pantalla. Para conservarlos al reiniciar, pulsar **Guardar voces**.
 
-Las pruebas de software cubren la asignación de nueve ataques sucesivos, el aislamiento de cada entrada, la suma simultánea de una a ocho voces y la secuencia de motores simulada. La respuesta de los cristales, los niveles de entrada y el movimiento de los motores requieren validación en banco.
+## Motores y red
 
-El [plan anterior con Pico RP2040 y DMX](docs/instalacion-pico.md) conserva los mapas y las conexiones del octeto y los dos dúos. Esa configuración se ejecuta por separado.
+![Patrón de motores de 16 pasos](docs/capturas/motores.png)
+
+**Pulsos** fija el número de eventos por ciclo. **Giro** desplaza su posición. Un punto representa un pulso de velocidad constante y una barra representa un barrido. **Dur. ms** define la duración de cada evento. La velocidad se expresa en medios pasos por segundo. Un evento nuevo sustituye al anterior en esa fila.
+
+![Tabla de direcciones por motor](docs/capturas/red.png)
+
+Las IP de la captura son ilustrativas. Cada dúo utiliza sus propias placas y vuelve a numerar los canales desde 1. Dejar vacía la IP de cualquier posición sin motor. El [manual de ESP32](esp32/README.md) describe las conexiones y mensajes. La [guía de instalación](INSTALACION.md) incluye la secuencia de encendido, paro y diagnóstico.

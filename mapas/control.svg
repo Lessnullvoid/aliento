@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="338" viewBox="0 0 1200 338" role="img" aria-labelledby="tit desc" font-family="Arial, Helvetica, sans-serif">
+<title id="tit">Del patrón al cristal</title><desc id="desc">Un canal de la Raspberry Pi envía órdenes OSC a un ESP32. El driver mueve el motor que excita el cristal. La placa confirma la conexión por OSC.</desc>
+<defs><marker id="go" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path fill="#ee5222" d="M0 0 L6 3 L0 6 Z"/></marker><marker id="back" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#565656" d="M0 0 L7 3.5 L0 7 Z"/></marker></defs>
+<rect width="1200" height="338" fill="#fafaf9"/>
+<text x="32" y="53" font-size="26" font-weight="700" fill="#c93617" text-anchor="start">01</text>
+<text x="92" y="53" font-size="30" font-weight="700" fill="#1b1b1c" text-anchor="start">Del patrón al cristal</text>
+<text x="1168" y="52" font-size="16" font-weight="700" fill="#565656" text-anchor="end">CONTROL   /   WI-FI</text>
+<path stroke="#d4d4d2" d="M32 79 H1168 M32 282 H1168"/>
+<g><rect x="32" y="116" width="227" height="88" rx="8" fill="#1b1b1c"/><text x="145.5" y="152" font-size="21" font-weight="700" fill="white" text-anchor="middle">Raspberry Pi</text><text x="145.5" y="180" font-size="16" font-weight="500" fill="#e7e7e5" text-anchor="middle">Patrón de 16 pasos</text></g>
+<path d="M259 160 H368" stroke="#ee5222" stroke-width="3" fill="none" stroke-linejoin="round"  marker-end="url(#go)"/>
+<text x="315" y="143" font-size="15" font-weight="700" fill="#c93617" text-anchor="middle">OSC</text>
+<g><rect x="372" y="116" width="164" height="88" rx="8" fill="#ededeb"/><text x="454" y="152" font-size="21" font-weight="700" fill="#1b1b1c" text-anchor="middle">ESP32</text><text x="454" y="180" font-size="16" font-weight="500" fill="#565656" text-anchor="middle">IP del motor</text></g>
+<path d="M536 160 H593" stroke="#ee5222" stroke-width="3" fill="none" stroke-linejoin="round"  marker-end="url(#go)"/>
+<g><rect x="597" y="116" width="155" height="88" rx="8" fill="#ededeb"/><text x="674.5" y="152" font-size="21" font-weight="700" fill="#1b1b1c" text-anchor="middle">ULN2003</text><text x="674.5" y="180" font-size="16" font-weight="500" fill="#565656" text-anchor="middle">Driver</text></g>
+<path d="M752 160 H809" stroke="#ee5222" stroke-width="3" fill="none" stroke-linejoin="round"  marker-end="url(#go)"/>
+<g><rect x="813" y="116" width="155" height="88" rx="8" fill="#ededeb"/><text x="890.5" y="152" font-size="21" font-weight="700" fill="#1b1b1c" text-anchor="middle">28BYJ-48</text><text x="890.5" y="180" font-size="16" font-weight="500" fill="#565656" text-anchor="middle">Motor a pasos</text></g>
+<path d="M968 160 H1025" stroke="#ee5222" stroke-width="3" fill="none" stroke-linejoin="round"  marker-end="url(#go)"/>
+<g><rect x="1029" y="116" width="139" height="88" rx="8" fill="#ededeb"/><text x="1098.5" y="152" font-size="21" font-weight="700" fill="#1b1b1c" text-anchor="middle">Cristal</text><text x="1098.5" y="180" font-size="16" font-weight="500" fill="#565656" text-anchor="middle">Vibración</text></g>
+<path d="M454 204 V252 H145 V210" stroke="#565656" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#back)"/>
+<text x="299" y="241" font-size="16" font-weight="600" fill="#565656" text-anchor="middle">Confirmación OSC</text>
+<text x="597" y="250" font-size="18" font-weight="600" fill="#1b1b1c" text-anchor="start">Una placa y un driver por motor</text>
+<text x="32" y="313" font-size="17" font-weight="600" fill="#1b1b1c" text-anchor="start">Octeto  /  8 rutas independientes</text>
+<text x="1168" y="313" font-size="17" font-weight="600" fill="#1b1b1c" text-anchor="end">Cada dúo  /  2 rutas independientes</text>
+</svg>

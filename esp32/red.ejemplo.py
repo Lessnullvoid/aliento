@@ -2,4 +2,4 @@
 SSID = ""
 CLAVE = ""
 PUERTO = 9000
-CANAL_DIRECTO = 1  # 1..8 para un ULN2003. 0 para cuatro registros y ocho motores.
+CANAL_DIRECTO = 1  # Número local del motor. Octeto 1–8, dúo 1–2.

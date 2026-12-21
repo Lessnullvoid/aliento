@@ -6,6 +6,10 @@ __pycache__/
 *.wav
 *.log
 .env
-luz.local.json
+*.zip
+*.voces
+*.voces.ambiente
+aliento-esp32.tsv
+aliento-sistema.txt
 esp32/red.py
 /dist/

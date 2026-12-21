@@ -1,10 +1,10 @@
 # Lanzador de macOS
 
-[Descargar Aliento para macOS](https://github.com/Lessnullvoid/aliento/releases/download/v0.1.0/Aliento-macOS.zip) · [Guía de operación](../supercollider/aire/README.md)
+[Abrir desde el código local](../Aliento.command) · [Guía de operación](../supercollider/aire/README.md)
 
 La aplicación incluye los archivos de síntesis e interfaz de esta versión. Al abrirla, el lanzador busca el intérprete `sclang` en `/Applications/SuperCollider.app` y en `~/Applications/SuperCollider.app`. Si lo encuentra, ejecuta `supercollider/escucha.scd` con el puerto de lenguaje 57148. La ventana abre con el audio detenido y OSC desactivado.
 
-El paquete incluye una firma local ad hoc. No cuenta con certificado Developer ID ni notarización de Apple. Si macOS impide la apertura, se puede ejecutar [Aliento.scd](../supercollider/Aliento.scd) desde SuperCollider con sus módulos en la carpeta `aire`.
+La compilación local utiliza una firma ad hoc. No cuenta con certificado Developer ID ni notarización de Apple. Si macOS impide la apertura, se puede ejecutar [Aliento.scd](../supercollider/Aliento.scd) desde SuperCollider con sus módulos en la carpeta `aire`.
 
 ## Compilación
 
@@ -21,5 +21,5 @@ open dist/Aliento.app
 El [lanzador de terminal](../Aliento.command) lee los archivos de trabajo del repositorio. Conserva los cambios de código guardados entre arranques y acepta una ruta de audio, el punto de inicio en segundos y la opción `pausa`.
 
 ```bash
-./Aliento.command "$PWD/supercollider/octeto.mp3" 0 pausa
+./Aliento.command "/ruta/grabacion.mp3" 0 pausa
 ```

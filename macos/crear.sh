@@ -10,7 +10,7 @@ rec="$app/Contents/Resources"
 mkdir -p "$app/Contents/MacOS" "$rec/supercollider/aire" "$temp/Aliento.iconset"
 cp macos/Info.plist "$app/Contents/"
 cp supercollider/{Aliento,escucha}.scd "$rec/supercollider/"
-cp supercollider/aire/{archivo,espectro,euclides}.scd "$rec/supercollider/aire/"
+cp supercollider/aire/{archivo,espectro,euclides,red}.scd "$rec/supercollider/aire/"
 for n in 16 32 128 256 512; do
     rsvg-convert -w "$n" -h "$n" macos/Aliento.svg -o "$temp/Aliento.iconset/icon_${n}x${n}.png"
     rsvg-convert -w "$((2*n))" -h "$((2*n))" macos/Aliento.svg -o "$temp/Aliento.iconset/icon_${n}x${n}@2x.png"
